@@ -1,0 +1,429 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+
+import {
+  COLORS,
+  FONTS,
+  HEIGHTS,
+  RADIUS,
+  SHADOWS,
+  SPACING,
+} from '../../constants/theme.js';
+import { ALL_MOCK_DATA } from '../../src/mock/dictionary';
+
+type GameMode = 'select' | 'quiz' | 'result';
+
+type QuizWord = {
+  id: string;
+  french: string;
+  dioula: string;
+  phonetic: string;
+  category: string;
+};
+
+const QUIZ_SIZE = 5;
+const QUESTION_DURATION = 15;
+
+function shuffleArray<T>(array: T[]) {
+  const copy = [...array];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function getRandomWords(size: number) {
+  return shuffleArray(ALL_MOCK_DATA).slice(0, size) as QuizWord[];
+}
+
+function getReward(score: number) {
+  if (score === 5) return 10;
+  if (score >= 3) return 5;
+  return 0;
+}
+
+function getResultMessage(score: number) {
+  if (score <= 2) return 'Continue, tu progresses chaque jour !';
+  if (score <= 4) return 'Très bien, tu maîtrises de plus en plus !';
+  return 'Parfait ! Tu es imbattable aujourd’hui 🎉';
+}
+
+export default function GamesScreen() {
+  const [tokens, setTokens] = useState(120);
+  const [mode, setMode] = useState<GameMode>('select');
+  const [quizWords, setQuizWords] = useState<QuizWord[]>([]);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [score, setScore] = useState(0);
+  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
+  const [resultReward, setResultReward] = useState(0);
+  const [timeLeft, setTimeLeft] = useState(QUESTION_DURATION);
+
+  const timerAnim = useRef(new Animated.Value(1)).current;
+  const questionTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const tickRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const nextRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const currentWord = quizWords[currentQuestionIndex];
+
+  const options = useMemo(() => {
+    if (!currentWord) return [];
+
+    const wrongOptions = shuffleArray(
+      ALL_MOCK_DATA.filter((word) => word.id !== currentWord.id).map((word) => word.dioula)
+    ).slice(0, 3);
+
+    return shuffleArray([currentWord.dioula, ...wrongOptions]);
+  }, [currentWord]);
+
+  useEffect(() => {
+    if (mode !== 'quiz' || !currentWord || selectedAnswer) return undefined;
+
+    setTimeLeft(QUESTION_DURATION);
+    timerAnim.setValue(1);
+    Animated.timing(timerAnim, {
+      toValue: 0,
+      duration: QUESTION_DURATION * 1000,
+      useNativeDriver: false,
+    }).start();
+
+    tickRef.current = setInterval(() => {
+      setTimeLeft((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+
+    questionTimeoutRef.current = setTimeout(() => {
+      handleAnswer('');
+    }, QUESTION_DURATION * 1000);
+
+    return () => {
+      if (tickRef.current) clearInterval(tickRef.current);
+      if (questionTimeoutRef.current) clearTimeout(questionTimeoutRef.current);
+    };
+  }, [mode, currentWord, selectedAnswer, timerAnim]);
+
+  useEffect(
+    () => () => {
+      if (tickRef.current) clearInterval(tickRef.current);
+      if (questionTimeoutRef.current) clearTimeout(questionTimeoutRef.current);
+      if (nextRef.current) clearTimeout(nextRef.current);
+    },
+    []
+  );
+
+  const startQuiz = () => {
+    setQuizWords(getRandomWords(QUIZ_SIZE));
+    setCurrentQuestionIndex(0);
+    setScore(0);
+    setSelectedAnswer(null);
+    setResultReward(0);
+    setMode('quiz');
+  };
+
+  const finishQuiz = (finalScore: number) => {
+    const reward = getReward(finalScore);
+    setResultReward(reward);
+    if (reward > 0) {
+      setTokens((prev) => prev + reward);
+    }
+    setMode('result');
+  };
+
+  const goToNextQuestion = (nextScore: number) => {
+    if (currentQuestionIndex + 1 >= QUIZ_SIZE) {
+      finishQuiz(nextScore);
+      return;
+    }
+
+    setCurrentQuestionIndex((prev) => prev + 1);
+    setSelectedAnswer(null);
+  };
+
+  const handleAnswer = (answer: string) => {
+    if (!currentWord || selectedAnswer) return;
+
+    if (tickRef.current) clearInterval(tickRef.current);
+    if (questionTimeoutRef.current) clearTimeout(questionTimeoutRef.current);
+
+    const isCorrect = answer === currentWord.dioula;
+    const nextScore = isCorrect ? score + 1 : score;
+
+    setSelectedAnswer(answer);
+    if (isCorrect) setScore(nextScore);
+
+    nextRef.current = setTimeout(() => {
+      goToNextQuestion(nextScore);
+    }, 1000);
+  };
+
+  const timerWidth = timerAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0%', '100%'],
+  });
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>Jeux</Text>
+        <View style={styles.tokensChip}>
+          <Text style={styles.tokensText}>🪙 {tokens}</Text>
+        </View>
+      </View>
+
+      {mode === 'select' && (
+        <View style={styles.content}>
+          <Pressable style={styles.selectionCard} onPress={startQuiz}>
+            <Text style={styles.selectionIcon}>🧠</Text>
+            <Text style={styles.selectionTitle}>Quiz</Text>
+            <Text style={styles.selectionDesc}>Teste ta traduction Dioula en 5 questions.</Text>
+          </Pressable>
+
+          <View style={styles.selectionCard}>
+            <Text style={styles.selectionIcon}>🧩</Text>
+            <Text style={styles.selectionTitle}>Puzzle</Text>
+            <Text style={styles.selectionDesc}>Assemble les syllabes pour former des mots.</Text>
+          </View>
+
+          <View style={styles.selectionCard}>
+            <Text style={styles.selectionIcon}>🃏</Text>
+            <Text style={styles.selectionTitle}>Mémoire</Text>
+            <Text style={styles.selectionDesc}>Retrouve les paires français ↔ Dioula.</Text>
+          </View>
+        </View>
+      )}
+
+      {mode === 'quiz' && currentWord && (
+        <View style={styles.content}>
+          <Text style={styles.questionCount}>
+            Question {currentQuestionIndex + 1}/{QUIZ_SIZE}
+          </Text>
+
+          <View style={styles.timerTrack}>
+            <Animated.View style={[styles.timerFill, { width: timerWidth }]} />
+          </View>
+          <Text style={styles.timerText}>{timeLeft}s</Text>
+
+          <View style={styles.questionCard}>
+            <Text style={styles.questionLabel}>Traduction de :</Text>
+            <Text style={styles.questionWord}>{currentWord.french}</Text>
+          </View>
+
+          <View style={styles.optionsContainer}>
+            {options.map((option) => {
+              const isCorrectOption = option === currentWord.dioula;
+              const isSelected = selectedAnswer === option;
+
+              let optionStyle = styles.optionButton;
+              if (selectedAnswer && isSelected && isCorrectOption) {
+                optionStyle = [styles.optionButton, styles.optionCorrect] as never;
+              } else if (selectedAnswer && isSelected && !isCorrectOption) {
+                optionStyle = [styles.optionButton, styles.optionWrong] as never;
+              }
+
+              return (
+                <Pressable
+                  key={option}
+                  style={optionStyle}
+                  onPress={() => handleAnswer(option)}
+                  disabled={Boolean(selectedAnswer)}>
+                  <Text style={styles.optionText}>{option}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      )}
+
+      {mode === 'result' && (
+        <View style={styles.content}>
+          <View style={styles.resultCard}>
+            <Text style={styles.resultTitle}>Résultats</Text>
+            <Text style={styles.resultScore}>
+              Score : {score}/{QUIZ_SIZE}
+            </Text>
+            <Text style={styles.resultMessage}>{getResultMessage(score)}</Text>
+            <Text style={styles.resultReward}>Jetons gagnés : +{resultReward}</Text>
+          </View>
+
+          <Pressable style={styles.primaryButton} onPress={startQuiz}>
+            <Text style={styles.primaryButtonText}>Rejouer</Text>
+          </Pressable>
+          <Pressable style={styles.secondaryButton} onPress={() => setMode('select')}>
+            <Text style={styles.secondaryButtonText}>Retour</Text>
+          </Pressable>
+        </View>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+  },
+  header: {
+    backgroundColor: COLORS.primary,
+    paddingTop: SPACING.xl,
+    paddingHorizontal: SPACING.md,
+    paddingBottom: SPACING.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  headerTitle: {
+    ...FONTS.screenTitle,
+    color: COLORS.white,
+  },
+  tokensChip: {
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.35)',
+    borderRadius: RADIUS.full,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.xs,
+  },
+  tokensText: {
+    ...FONTS.body,
+    color: COLORS.white,
+    fontWeight: '700',
+  },
+  content: {
+    flex: 1,
+    padding: SPACING.md,
+    gap: SPACING.md,
+  },
+  selectionCard: {
+    backgroundColor: COLORS.white,
+    borderRadius: RADIUS.lg,
+    padding: SPACING.md,
+    alignItems: 'center',
+    ...SHADOWS.card,
+  },
+  selectionIcon: {
+    fontSize: 32,
+    marginBottom: SPACING.xs,
+  },
+  selectionTitle: {
+    ...FONTS.sectionTitle,
+    color: COLORS.text,
+    marginBottom: SPACING.xs,
+  },
+  selectionDesc: {
+    ...FONTS.body,
+    color: COLORS.textMuted,
+    textAlign: 'center',
+  },
+  questionCount: {
+    ...FONTS.label,
+    color: COLORS.textMuted,
+  },
+  timerTrack: {
+    width: '100%',
+    height: 8,
+    borderRadius: RADIUS.full,
+    backgroundColor: COLORS.surface,
+    overflow: 'hidden',
+  },
+  timerFill: {
+    height: '100%',
+    backgroundColor: COLORS.primary,
+  },
+  timerText: {
+    ...FONTS.label,
+    color: COLORS.primary,
+    textAlign: 'right',
+  },
+  questionCard: {
+    backgroundColor: COLORS.dark,
+    borderRadius: RADIUS.lg,
+    padding: SPACING.md,
+    ...SHADOWS.card,
+  },
+  questionLabel: {
+    ...FONTS.label,
+    color: COLORS.white,
+    marginBottom: SPACING.xs,
+  },
+  questionWord: {
+    ...FONTS.wordDioula,
+    color: COLORS.secondary,
+  },
+  optionsContainer: {
+    gap: SPACING.sm,
+  },
+  optionButton: {
+    backgroundColor: COLORS.white,
+    borderRadius: RADIUS.lg,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    padding: SPACING.md,
+  },
+  optionCorrect: {
+    backgroundColor: COLORS.success,
+    borderColor: COLORS.success,
+  },
+  optionWrong: {
+    backgroundColor: COLORS.error,
+    borderColor: COLORS.error,
+  },
+  optionText: {
+    ...FONTS.body,
+    color: COLORS.text,
+    textAlign: 'center',
+    fontWeight: '600',
+  },
+  resultCard: {
+    backgroundColor: COLORS.white,
+    borderRadius: RADIUS.lg,
+    padding: SPACING.lg,
+    alignItems: 'center',
+    ...SHADOWS.card,
+  },
+  resultTitle: {
+    ...FONTS.screenTitle,
+    color: COLORS.text,
+    marginBottom: SPACING.sm,
+  },
+  resultScore: {
+    ...FONTS.sectionTitle,
+    color: COLORS.primary,
+    marginBottom: SPACING.xs,
+  },
+  resultMessage: {
+    ...FONTS.body,
+    color: COLORS.textMuted,
+    textAlign: 'center',
+    marginBottom: SPACING.sm,
+  },
+  resultReward: {
+    ...FONTS.body,
+    color: COLORS.secondary,
+    fontWeight: '700',
+  },
+  primaryButton: {
+    height: HEIGHTS.button,
+    borderRadius: RADIUS.full,
+    backgroundColor: COLORS.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  primaryButtonText: {
+    ...FONTS.body,
+    color: COLORS.white,
+    fontWeight: '700',
+  },
+  secondaryButton: {
+    height: HEIGHTS.button,
+    borderRadius: RADIUS.full,
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  secondaryButtonText: {
+    ...FONTS.body,
+    color: COLORS.text,
+    fontWeight: '600',
+  },
+});
