@@ -1,33 +1,119 @@
+// app/(tabs)/_layout.tsx
+// ParlonsLocal — Navigation Tabs avec icônes emoji & couleurs theme.js
+// J-Crafters Studio — 2026
+
 import { Tabs } from 'expo-router';
 import React from 'react';
+import { Platform, Text, View } from 'react-native';
 
-import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { COLORS, HEIGHTS, FONTS } from '../../constants/theme.js';
+
+// Composant icône emoji encapsulé pour un rendu propre
+function TabIcon({
+  emoji,
+  focused,
+  label,
+}: {
+  emoji: string;
+  focused: boolean;
+  label: string;
+}) {
+  return (
+    <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+      <Text
+        style={{
+          fontSize: focused ? 24 : 22,
+          opacity: focused ? 1 : 0.6,
+          // Légère mise à l'échelle pour l'état actif
+          transform: [{ scale: focused ? 1.1 : 1 }],
+        }}
+      >
+        {emoji}
+      </Text>
+    </View>
+  );
+}
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
         headerShown: false,
-        tabBarButton: HapticTab,
-      }}>
+        tabBarActiveTintColor: COLORS.primary,     // Terracotta actif
+        tabBarInactiveTintColor: COLORS.textMuted,  // Gris doux inactif
+        tabBarStyle: {
+          backgroundColor: COLORS.white,
+          borderTopColor: COLORS.border,
+          borderTopWidth: 1,
+          height: HEIGHTS.tabBar + (Platform.OS === 'ios' ? 16 : 0),
+          paddingBottom: Platform.OS === 'ios' ? 16 : 8,
+          paddingTop: 6,
+          // Ombre légère au-dessus de la tab bar
+          shadowColor: COLORS.dark,
+          shadowOffset: { width: 0, height: -2 },
+          shadowOpacity: 0.06,
+          shadowRadius: 8,
+          elevation: 8,
+        },
+        tabBarLabelStyle: {
+          ...FONTS.label,
+          marginTop: 2,
+        },
+        // Pas de fond de tab actif (ripple Android désactivé visuellement)
+        tabBarItemStyle: {
+          paddingVertical: 4,
+        },
+      }}
+    >
+      {/* ── Accueil ── */}
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
+          title: 'Accueil',
+          tabBarIcon: ({ focused }) => (
+            <TabIcon emoji="🏠" focused={focused} label="Accueil" />
+          ),
         }}
       />
+
+      {/* ── Dictionnaire ── */}
+      <Tabs.Screen
+        name="dictionary"
+        options={{
+          title: 'Dico',
+          tabBarIcon: ({ focused }) => (
+            <TabIcon emoji="📖" focused={focused} label="Dico" />
+          ),
+        }}
+      />
+
+      {/* ── Jeux / Quiz ── */}
+      <Tabs.Screen
+        name="games"
+        options={{
+          title: 'Jeux',
+          tabBarIcon: ({ focused }) => (
+            <TabIcon emoji="🎮" focused={focused} label="Jeux" />
+          ),
+        }}
+      />
+
+      {/* ── Profil ── */}
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: 'Profil',
+          tabBarIcon: ({ focused }) => (
+            <TabIcon emoji="👤" focused={focused} label="Profil" />
+          ),
+        }}
+      />
+
+      {/* ── Explore masqué (héritage Expo) ── */}
       <Tabs.Screen
         name="explore"
         options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
+          href: null, // Caché de la tab bar
         }}
       />
     </Tabs>
