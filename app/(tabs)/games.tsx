@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import {
@@ -8,7 +8,7 @@ import {
   RADIUS,
   SHADOWS,
   SPACING,
-} from '../../constants/theme.js';
+} from '../../constants/theme';
 import { ALL_MOCK_DATA } from '../../src/mock/dictionary';
 
 type GameMode = 'select' | 'quiz' | 'result';

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   FlatList,
   Pressable,
@@ -9,7 +9,7 @@ import {
   View,
 } from 'react-native';
 
-import { COLORS, FONTS, RADIUS, SHADOWS, SPACING } from '../../constants/theme.js';
+import { COLORS, FONTS, RADIUS, SHADOWS, SPACING } from '../../constants/theme';
 import { ALL_MOCK_DATA, MOCK_CATEGORIES } from '../../src/mock/dictionary';
 
 type WordItem = (typeof ALL_MOCK_DATA)[number];

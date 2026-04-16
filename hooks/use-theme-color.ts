@@ -3,7 +3,7 @@
  * Simplifié pour utiliser le design system `theme.js`.
  */
 
-import { COLORS } from '../constants/theme.js';
+import { COLORS } from '../constants/theme';
 
 export function useThemeColor(colorName: keyof typeof COLORS): string {
   return COLORS[colorName];

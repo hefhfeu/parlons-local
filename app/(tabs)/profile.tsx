@@ -1,3 +1,4 @@
+import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import {
@@ -7,7 +8,7 @@ import {
   RADIUS,
   SHADOWS,
   SPACING,
-} from '../../constants/theme.js';
+} from '../../constants/theme';
 
 const stats = [
   { key: 'words', label: 'Mots appris', value: '35', icon: '📖' },

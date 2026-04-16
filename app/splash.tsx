@@ -1,10 +1,10 @@
-import { useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { COLORS, FONTS, GRADIENTS, SPACING } from '../constants/theme.js';
+import { COLORS, FONTS, GRADIENTS, SPACING } from '../constants/theme';
 
 async function isUserConnected(): Promise<boolean> {
   // Placeholder auth check until Firebase Auth is wired.

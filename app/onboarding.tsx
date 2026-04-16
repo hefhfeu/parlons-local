@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Dimensions,
   FlatList,
@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { router } from 'expo-router';
 
-import { COLORS, FONTS, HEIGHTS, RADIUS, SPACING } from '../constants/theme.js';
+import { COLORS, FONTS, HEIGHTS, RADIUS, SPACING } from '../constants/theme';
 import { MOCK_SALUTATIONS } from '../src/mock/dictionary';
 
 const { width } = Dimensions.get('window');
@@ -117,10 +117,10 @@ export default function OnboardingScreen() {
         </View>
       </View>
       <Pressable style={styles.ctaButton} onPress={() => router.replace('/register')}>
-        <Text style={styles.ctaText}>Commencer l'aventure →</Text>
+        <Text style={styles.ctaText}>{"Commencer l'aventure →"}</Text>
       </Pressable>
       <Pressable onPress={() => router.replace('/login')}>
-        <Text style={styles.loginText}>J'ai déjà un compte ? Se connecter</Text>
+        <Text style={styles.loginText}>{"J'ai déjà un compte ? Se connecter"}</Text>
       </Pressable>
     </View>
   );

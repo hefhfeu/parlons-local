@@ -6,7 +6,7 @@ import { Tabs } from 'expo-router';
 import React from 'react';
 import { Platform, Text, View } from 'react-native';
 
-import { COLORS, HEIGHTS, FONTS } from '../../constants/theme.js';
+import { COLORS, HEIGHTS, FONTS } from '../../constants/theme';
 
 // Composant icône emoji encapsulé pour un rendu propre
 function TabIcon({

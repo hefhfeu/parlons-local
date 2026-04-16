@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Pressable,
   SafeAreaView,
@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { router } from 'expo-router';
 
-import { COLORS, FONTS, HEIGHTS, RADIUS, SPACING } from '../constants/theme.js';
+import { COLORS, FONTS, HEIGHTS, RADIUS, SPACING } from '../constants/theme';
 
 const AVATAR_COLORS = [
   COLORS.primary,
@@ -129,7 +129,7 @@ export default function RegisterScreen() {
         </Pressable>
 
         <Text style={styles.cguText}>
-          En continuant, tu acceptes nos Conditions Générales d'Utilisation.
+          {"En continuant, tu acceptes nos Conditions Générales d'Utilisation."}
         </Text>
       </ScrollView>
     </SafeAreaView>

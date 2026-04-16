@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 
-import { COLORS, FONTS, RADIUS, SHADOWS, SPACING } from '../../constants/theme.js';
+import { COLORS, FONTS, RADIUS, SHADOWS, SPACING } from '../../constants/theme';
 import { ALL_MOCK_DATA } from '../../src/mock/dictionary';
 
 function getDioulaGreeting() {
@@ -87,7 +87,7 @@ export default function HomeScreen() {
 
       <View style={styles.proverbCard}>
         <Text style={styles.proverbLabel}>PROVERBE DU JOUR</Text>
-        <Text style={styles.proverbText}>Kalan ka nyi — Apprendre, c'est bien</Text>
+        <Text style={styles.proverbText}>{"Kalan ka nyi — Apprendre, c'est bien"}</Text>
         <Text style={styles.proverbSubtext}>Proverbe Malinké</Text>
       </View>
     </ScrollView>

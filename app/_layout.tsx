@@ -2,11 +2,12 @@
 // ParlonsLocal — Navigation racine : Splash → Onboarding → App
 // J-Crafters Studio — 2026
 
+import React from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 
-import { COLORS } from '../constants/theme.js';
+import { COLORS } from '../constants/theme';
 
 export default function RootLayout() {
   return (
