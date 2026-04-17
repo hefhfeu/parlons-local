@@ -88,7 +88,10 @@ export default function DictionaryScreen() {
         />
         <View style={styles.wordContent}>
           <View style={styles.wordTopRow}>
-            <Text style={styles.wordFrench}>{item.french}</Text>
+            <View style={styles.wordFrenchContainer}>
+              <Text style={styles.wordEmoji}>{item.emoji}</Text>
+              <Text style={styles.wordFrench}>{item.french}</Text>
+            </View>
             <Pressable>
               <Text style={styles.audioButton}>🔊</Text>
             </Pressable>
@@ -231,8 +234,8 @@ const styles = StyleSheet.create({
   },
   wordCard: {
     flexDirection: 'row',
-    backgroundColor: COLORS.white,
-    borderRadius: RADIUS.lg,
+    backgroundColor: COLORS.surface,
+    borderRadius: RADIUS.md,
     overflow: 'hidden',
     ...SHADOWS.card,
   },
@@ -248,14 +251,23 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
+  wordFrenchContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+    marginRight: SPACING.sm,
+  },
+  wordEmoji: {
+    fontSize: 20,
+    marginRight: SPACING.sm,
+  },
   wordFrench: {
     ...FONTS.sectionTitle,
     color: COLORS.text,
     flex: 1,
-    marginRight: SPACING.sm,
   },
   audioButton: {
-    color: COLORS.textMuted,
+    color: COLORS.primary,
     fontSize: 18,
   },
   wordDioula: {

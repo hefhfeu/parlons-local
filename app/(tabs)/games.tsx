@@ -11,7 +11,7 @@ import {
 } from '../../constants/theme';
 import { ALL_MOCK_DATA } from '../../src/mock/dictionary';
 
-type GameMode = 'select' | 'quiz' | 'result';
+type GameMode = 'select' | 'quiz' | 'result' | 'puzzle' | 'memory';
 
 type QuizWord = {
   id: string;
@@ -163,7 +163,14 @@ export default function GamesScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Jeux</Text>
+        <View style={styles.headerLeft}>
+          {mode !== 'select' && (
+            <Pressable onPress={() => setMode('select')} style={styles.quitButton}>
+              <Text style={styles.quitButtonText}>✕</Text>
+            </Pressable>
+          )}
+          <Text style={styles.headerTitle}>Jeux</Text>
+        </View>
         <View style={styles.tokensChip}>
           <Text style={styles.tokensText}>🪙 {tokens}</Text>
         </View>
@@ -177,17 +184,17 @@ export default function GamesScreen() {
             <Text style={styles.selectionDesc}>Teste ta traduction Dioula en 5 questions.</Text>
           </Pressable>
 
-          <View style={styles.selectionCard}>
+          <Pressable style={styles.selectionCard} onPress={() => setMode('puzzle')}>
             <Text style={styles.selectionIcon}>🧩</Text>
             <Text style={styles.selectionTitle}>Puzzle</Text>
             <Text style={styles.selectionDesc}>Assemble les syllabes pour former des mots.</Text>
-          </View>
+          </Pressable>
 
-          <View style={styles.selectionCard}>
+          <Pressable style={styles.selectionCard} onPress={() => setMode('memory')}>
             <Text style={styles.selectionIcon}>🃏</Text>
             <Text style={styles.selectionTitle}>Mémoire</Text>
             <Text style={styles.selectionDesc}>Retrouve les paires français ↔ Dioula.</Text>
-          </View>
+          </Pressable>
         </View>
       )}
 
@@ -233,6 +240,32 @@ export default function GamesScreen() {
         </View>
       )}
 
+      {mode === 'puzzle' && (
+        <View style={styles.content}>
+          <View style={styles.resultCard}>
+            <Text style={styles.selectionIcon}>🧩</Text>
+            <Text style={styles.resultTitle}>Mode Puzzle</Text>
+            <Text style={styles.resultMessage}>Bientôt disponible ! Assemble les syllabes pour former des mots.</Text>
+          </View>
+          <Pressable style={styles.primaryButton} onPress={() => setMode('select')}>
+            <Text style={styles.primaryButtonText}>Retour aux jeux</Text>
+          </Pressable>
+        </View>
+      )}
+
+      {mode === 'memory' && (
+        <View style={styles.content}>
+          <View style={styles.resultCard}>
+            <Text style={styles.selectionIcon}>🃏</Text>
+            <Text style={styles.resultTitle}>Mode Mémoire</Text>
+            <Text style={styles.resultMessage}>Bientôt disponible ! Retrouve les paires français ↔ Dioula.</Text>
+          </View>
+          <Pressable style={styles.primaryButton} onPress={() => setMode('select')}>
+            <Text style={styles.primaryButtonText}>Retour aux jeux</Text>
+          </Pressable>
+        </View>
+      )}
+
       {mode === 'result' && (
         <View style={styles.content}>
           <View style={styles.resultCard}>
@@ -274,6 +307,24 @@ const styles = StyleSheet.create({
     ...FONTS.screenTitle,
     color: COLORS.white,
   },
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
+  },
+  quitButton: {
+    width: 32,
+    height: 32,
+    borderRadius: RADIUS.full,
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  quitButtonText: {
+    color: COLORS.white,
+    fontSize: 14,
+    fontWeight: '700',
+  },
   tokensChip: {
     backgroundColor: 'rgba(255,255,255,0.18)',
     borderWidth: 1,
@@ -293,7 +344,7 @@ const styles = StyleSheet.create({
     gap: SPACING.md,
   },
   selectionCard: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.surface,
     borderRadius: RADIUS.lg,
     padding: SPACING.md,
     alignItems: 'center',

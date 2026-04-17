@@ -66,7 +66,7 @@ export default function OnboardingScreen() {
         {words.map((word) => (
           <View key={word.french} style={styles.wordCard}>
             <Text style={styles.wordFrench}>{word.french}</Text>
-            <Text style={styles.wordArrow}>→</Text>
+            <Text style={styles.wordArrow}> </Text>
             <Text style={styles.wordDioula}>{word.dioula}</Text>
           </View>
         ))}
@@ -117,7 +117,7 @@ export default function OnboardingScreen() {
         </View>
       </View>
       <Pressable style={styles.ctaButton} onPress={() => router.replace('/register')}>
-        <Text style={styles.ctaText}>{"Commencer l'aventure →"}</Text>
+        <Text style={styles.ctaText}>Commencer l'aventure</Text>
       </Pressable>
       <Pressable onPress={() => router.replace('/login')}>
         <Text style={styles.loginText}>{"J'ai déjà un compte ? Se connecter"}</Text>

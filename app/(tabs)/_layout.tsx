@@ -98,6 +98,17 @@ export default function TabLayout() {
         }}
       />
 
+      {/* ── Leçons ── */}
+      <Tabs.Screen
+        name="lessons"
+        options={{
+          title: 'Leçons',
+          tabBarIcon: ({ focused }) => (
+            <TabIcon emoji="📚" focused={focused} label="Leçons" />
+          ),
+        }}
+      />
+
       {/* ── Profil ── */}
       <Tabs.Screen
         name="profile"
@@ -106,14 +117,6 @@ export default function TabLayout() {
           tabBarIcon: ({ focused }) => (
             <TabIcon emoji="👤" focused={focused} label="Profil" />
           ),
-        }}
-      />
-
-      {/* ── Explore masqué (héritage Expo) ── */}
-      <Tabs.Screen
-        name="explore"
-        options={{
-          href: null, // Caché de la tab bar
         }}
       />
     </Tabs>
