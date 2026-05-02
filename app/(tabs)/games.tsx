@@ -9,6 +9,7 @@ import {
   SHADOWS,
   SPACING,
 } from '../../constants/theme';
+import { useUser } from '../../contexts/UserContext';
 import { ALL_MOCK_DATA } from '../../src/mock/dictionary';
 
 type GameMode = 'select' | 'quiz' | 'result' | 'puzzle' | 'memory';
@@ -50,7 +51,7 @@ function getResultMessage(score: number) {
 }
 
 export default function GamesScreen() {
-  const [tokens, setTokens] = useState(120);
+  const { tokens, addTokens, addQuizResult } = useUser();
   const [mode, setMode] = useState<GameMode>('select');
   const [quizWords, setQuizWords] = useState<QuizWord[]>([]);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -123,8 +124,9 @@ export default function GamesScreen() {
     const reward = getReward(finalScore);
     setResultReward(reward);
     if (reward > 0) {
-      setTokens((prev) => prev + reward);
+      addTokens(reward);
     }
+    addQuizResult(finalScore, QUIZ_SIZE);
     setMode('result');
   };
 

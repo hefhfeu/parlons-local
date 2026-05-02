@@ -10,15 +10,15 @@ import {
 } from 'react-native';
 
 import { COLORS, FONTS, RADIUS, SHADOWS, SPACING } from '../../constants/theme';
+import { useUser } from '../../contexts/UserContext';
 import { ALL_MOCK_DATA, MOCK_CATEGORIES } from '../../src/mock/dictionary';
 
 type WordItem = (typeof ALL_MOCK_DATA)[number];
 
 export default function DictionaryScreen() {
+  const { tokens, masteredWordIds, markWordMastered, unmarkWordMastered, isWordMastered } = useUser();
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('tous');
-  const [masteredIds, setMasteredIds] = useState<Set<string>>(new Set());
-  const [tokens, setTokens] = useState(120);
 
   const categories = useMemo(
     () => [{ key: 'tous', label: 'Tous', icon: '📚' }, ...MOCK_CATEGORIES],
@@ -41,19 +41,11 @@ export default function DictionaryScreen() {
   }, [search, selectedCategory]);
 
   const toggleMastered = (id: string) => {
-    setMasteredIds((prev) => {
-      const next = new Set(prev);
-      const isAlreadyMastered = next.has(id);
-
-      if (isAlreadyMastered) {
-        next.delete(id);
-      } else {
-        next.add(id);
-        setTokens((current) => current + 2);
-      }
-
-      return next;
-    });
+    if (isWordMastered(id)) {
+      unmarkWordMastered(id);
+    } else {
+      markWordMastered(id);
+    }
   };
 
   const renderCategoryChip = (category: {
@@ -76,7 +68,7 @@ export default function DictionaryScreen() {
   };
 
   const renderWordCard = ({ item }: { item: WordItem }) => {
-    const mastered = masteredIds.has(item.id);
+    const mastered = isWordMastered(item.id);
 
     return (
       <Pressable onPress={() => toggleMastered(item.id)} style={styles.wordCard}>

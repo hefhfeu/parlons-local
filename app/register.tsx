@@ -11,6 +11,7 @@ import {
 import { router } from 'expo-router';
 
 import { COLORS, FONTS, HEIGHTS, RADIUS, SPACING } from '../constants/theme';
+import { useUser } from '../contexts/UserContext';
 
 const AVATAR_COLORS = [
   COLORS.primary,
@@ -21,6 +22,7 @@ const AVATAR_COLORS = [
 ];
 
 export default function RegisterScreen() {
+  const { updateProfile } = useUser();
   const [pseudo, setPseudo] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -35,6 +37,12 @@ export default function RegisterScreen() {
 
   const handleCreateAccount = () => {
     if (isFormInvalid) return;
+    // Sauvegarder le profil dans le state global
+    updateProfile({
+      pseudo: pseudo.trim(),
+      email: email.trim(),
+      avatarColor: AVATAR_COLORS[selectedAvatar],
+    });
     router.replace('/(tabs)');
   };
 

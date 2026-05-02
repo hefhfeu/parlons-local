@@ -8,10 +8,11 @@ import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 
 import { COLORS } from '../constants/theme';
+import { UserProvider } from '../contexts/UserContext';
 
 export default function RootLayout() {
   return (
-    <>
+    <UserProvider>
       <StatusBar style="light" backgroundColor={COLORS.primary} />
       <Stack screenOptions={{ headerShown: false }}>
         {/* Écran de démarrage */}
@@ -23,9 +24,12 @@ export default function RootLayout() {
         {/* Inscription */}
         <Stack.Screen name="register" />
 
+        {/* Connexion */}
+        <Stack.Screen name="login" />
+
         {/* Application principale avec tabs */}
         <Stack.Screen name="(tabs)" />
       </Stack>
-    </>
+    </UserProvider>
   );
 }

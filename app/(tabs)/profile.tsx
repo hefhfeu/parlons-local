@@ -9,13 +9,7 @@ import {
   SHADOWS,
   SPACING,
 } from '../../constants/theme';
-
-const stats = [
-  { key: 'words', label: 'Mots appris', value: '35', icon: '📖' },
-  { key: 'streak', label: 'Jours consécutifs', value: '7', icon: '🔥' },
-  { key: 'quiz', label: 'Quiz complétés', value: '12', icon: '🎮' },
-  { key: 'videos', label: 'Vidéos publiées', value: '2', icon: '🎥' },
-];
+import { useUser } from '../../contexts/UserContext';
 
 const badges = [
   { key: 'b1', emoji: '🏆', label: 'Premier mot', unlocked: true },
@@ -28,31 +22,49 @@ const badges = [
 ];
 
 export default function ProfileScreen() {
+  const { profile, tokens, masteredWordIds, streak, quizHistory } = useUser();
+
+  const initial = profile.pseudo.charAt(0).toUpperCase();
+  const wordsLearned = masteredWordIds.size;
+  const quizCompleted = quizHistory.length;
+
+  // Calcul du niveau et de la progression
+  const levelThreshold = profile.level === 'Débutant' ? 100 : profile.level === 'Intermédiaire' ? 300 : 500;
+  const progressPercent = Math.min(Math.round((wordsLearned / levelThreshold) * 100), 100);
+  const nextLevel = profile.level === 'Débutant' ? 'Intermédiaire' : profile.level === 'Intermédiaire' ? 'Avancé' : 'Maître';
+
+  const stats = [
+    { key: 'words', label: 'Mots appris', value: String(wordsLearned), icon: '📖' },
+    { key: 'streak', label: 'Jours consécutifs', value: String(streak), icon: '🔥' },
+    { key: 'quiz', label: 'Quiz complétés', value: String(quizCompleted), icon: '🎮' },
+    { key: 'videos', label: 'Vidéos publiées', value: '0', icon: '🎥' },
+  ];
+
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.header}>
         <View style={styles.avatar}>
-          <Text style={styles.avatarInitial}>K</Text>
+          <Text style={styles.avatarInitial}>{initial}</Text>
         </View>
-        <Text style={styles.name}>Kofi Traoré</Text>
+        <Text style={styles.name}>{profile.pseudo}</Text>
         <View style={styles.levelBadge}>
-          <Text style={styles.levelText}>Débutant</Text>
+          <Text style={styles.levelText}>{profile.level}</Text>
         </View>
       </View>
 
       <View style={styles.tokensCard}>
         <Text style={styles.tokensLabel}>Tes jetons culturels</Text>
-        <Text style={styles.tokensAmount}>120</Text>
+        <Text style={styles.tokensAmount}>{tokens}</Text>
         <Text style={styles.tokensSubtext}>+2 par mot maîtrisé</Text>
       </View>
 
       <View style={styles.progressSection}>
         <View style={styles.progressHeader}>
-          <Text style={styles.progressLabel}>Progression vers Intermédiaire</Text>
-          <Text style={styles.progressCount}>35 / 100 mots</Text>
+          <Text style={styles.progressLabel}>Progression vers {nextLevel}</Text>
+          <Text style={styles.progressCount}>{wordsLearned} / {levelThreshold} mots</Text>
         </View>
         <View style={styles.progressTrack}>
-          <View style={styles.progressFill} />
+          <View style={[styles.progressFill, { width: `${progressPercent}%` }]} />
         </View>
       </View>
 
@@ -196,7 +208,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   progressFill: {
-    width: '35%',
     height: '100%',
     backgroundColor: COLORS.primary,
   },

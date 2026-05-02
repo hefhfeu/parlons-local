@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 
 import { COLORS, FONTS, RADIUS, SHADOWS, SPACING } from '../../constants/theme';
+import { useUser } from '../../contexts/UserContext';
 import { ALL_MOCK_DATA } from '../../src/mock/dictionary';
 
 function getDioulaGreeting() {
@@ -13,6 +14,7 @@ function getDioulaGreeting() {
 }
 
 export default function HomeScreen() {
+  const { profile, tokens, dailyWordsLearned, dailyWordsGoal } = useUser();
   const [wordOfDay, setWordOfDay] = useState(ALL_MOCK_DATA[0]);
 
   useEffect(() => {
@@ -21,6 +23,8 @@ export default function HomeScreen() {
   }, []);
 
   const greeting = useMemo(() => getDioulaGreeting(), []);
+  const initial = profile.pseudo.charAt(0).toUpperCase();
+  const progressPercent = Math.round((dailyWordsLearned / dailyWordsGoal) * 100);
 
   const modules = [
     { key: 'dictionary', title: 'Dictionnaire', icon: '📖', action: 'Explorer', color: COLORS.primary, route: '/dictionary' },
@@ -34,16 +38,16 @@ export default function HomeScreen() {
       <View style={styles.header}>
         <View style={styles.headerLeft}>
           <View style={styles.avatar}>
-            <Text style={styles.avatarInitial}>K</Text>
+            <Text style={styles.avatarInitial}>{initial}</Text>
           </View>
           <View>
-            <Text style={styles.headerTitle}>Bonjour, Kofi 👋</Text>
+            <Text style={styles.headerTitle}>Bonjour, {profile.pseudo.split(' ')[0]} 👋</Text>
             <Text style={styles.headerSubtitle}>{greeting}</Text>
           </View>
         </View>
 
         <View style={styles.tokensChip}>
-          <Text style={styles.tokensText}>🪙 120</Text>
+          <Text style={styles.tokensText}>🪙 {tokens}</Text>
         </View>
       </View>
 
@@ -60,10 +64,10 @@ export default function HomeScreen() {
       <View style={styles.progressSection}>
         <View style={styles.progressHeader}>
           <Text style={styles.progressTitle}>Progression du jour</Text>
-          <Text style={styles.progressCount}>3/10 mots</Text>
+          <Text style={styles.progressCount}>{dailyWordsLearned}/{dailyWordsGoal} mots</Text>
         </View>
         <View style={styles.progressTrack}>
-          <View style={styles.progressFill} />
+          <View style={[styles.progressFill, { width: `${progressPercent}%` }]} />
         </View>
       </View>
 
@@ -212,7 +216,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   progressFill: {
-    width: '30%',
     height: '100%',
     backgroundColor: COLORS.primary,
   },
