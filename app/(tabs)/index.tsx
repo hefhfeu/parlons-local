@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { COLORS, FONTS, RADIUS, SHADOWS, SPACING } from '../../constants/theme';
 import { useUser } from '../../contexts/UserContext';
 import { ALL_MOCK_DATA } from '../../src/mock/dictionary';
+import { speak } from '../../utils/audio';
 
 function getDioulaGreeting() {
   const hour = new Date().getHours();
@@ -56,7 +57,10 @@ export default function HomeScreen() {
         <Text style={styles.wordDioula}>{wordOfDay?.dioula ?? 'I ni sogoma'}</Text>
         <Text style={styles.wordFrench}>{wordOfDay?.french ?? 'Bonjour (matin)'}</Text>
         <Text style={styles.wordPhonetic}>{wordOfDay?.phonetic ?? 'i-ni-so-go-ma'}</Text>
-        <Pressable style={styles.listenButton}>
+        <Pressable 
+          style={styles.listenButton}
+          onPress={() => speak(wordOfDay?.dioula || 'I ni sogoma')}
+        >
           <Text style={styles.listenButtonText}>🔊 Écouter</Text>
         </Pressable>
       </View>

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { COLORS, FONTS, RADIUS, SHADOWS, SPACING, HEIGHTS } from '../../constants/theme';
 import { ALL_MOCK_DATA } from '../../src/mock/dictionary';
+import { useUser } from '../../contexts/UserContext';
 
 // Fonction de mélange de tableau
 function shuffleArray<T>(array: T[]) {
@@ -22,6 +23,7 @@ const WORDS_COUNT = 5;
 const TOKENS_REWARD = 10;
 
 export default function PuzzleGame({ onComplete, onQuit }: PuzzleGameProps) {
+  const { tokens, spendTokens } = useUser();
   const [words, setWords] = useState<typeof ALL_MOCK_DATA>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   
@@ -61,6 +63,23 @@ export default function PuzzleGame({ onComplete, onQuit }: PuzzleGameProps) {
     setAvailableLetters(prev => [...prev, letter]);
   };
 
+  const handleHint = () => {
+    const targetWord = words[currentIndex].dioula.replace(/\s+/g, '');
+    const currentLength = placedLetters.length;
+    
+    if (currentLength < targetWord.length) {
+      const nextChar = targetWord[currentLength];
+      // On cherche la lettre correspondante dans les disponibles
+      const letterToMove = availableLetters.find(l => l.char === nextChar);
+      
+      if (letterToMove && tokens >= 10) {
+        if (spendTokens(10)) {
+          handleSelectLetter(letterToMove);
+        }
+      }
+    }
+  };
+
   // Vérification
   useEffect(() => {
     if (words.length === 0 || currentIndex >= words.length) return;
@@ -95,6 +114,13 @@ export default function PuzzleGame({ onComplete, onQuit }: PuzzleGameProps) {
 
       <View style={styles.card}>
         <Text style={styles.frenchWord}>{currentWordData.french}</Text>
+        <Pressable 
+          style={[styles.hintButton, (tokens < 10 || availableLetters.length === 0) && { opacity: 0.5 }]} 
+          onPress={handleHint}
+          disabled={tokens < 10 || availableLetters.length === 0}
+        >
+          <Text style={styles.hintButtonText}>💡 Indice (-10🪙)</Text>
+        </Pressable>
       </View>
 
       <View style={styles.playArea}>
@@ -234,5 +260,19 @@ const styles = StyleSheet.create({
     ...FONTS.body,
     color: COLORS.text,
     fontWeight: '600',
+  },
+  hintButton: {
+    marginTop: SPACING.sm,
+    backgroundColor: COLORS.surfaceLight,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: 6,
+    borderRadius: RADIUS.full,
+    borderWidth: 1,
+    borderColor: COLORS.secondary,
+  },
+  hintButtonText: {
+    ...FONTS.caption,
+    color: COLORS.primary,
+    fontWeight: 'bold',
   },
 });

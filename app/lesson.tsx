@@ -17,16 +17,25 @@ import { Ionicons } from '@expo/vector-icons';
 import { COLORS, FONTS, RADIUS, SHADOWS, SPACING } from '../constants/theme';
 import { useUser } from '../contexts/UserContext';
 import { MOCK_LESSONS, Lesson, LessonContent } from '../src/mock/lessons';
+import { speak } from '../utils/audio';
 
 export default function LessonScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { addTokens, completeLesson } = useUser();
+  const { addTokens, completeLesson, hearts, recordMistake, buyHearts, tokens } = useUser();
   
   const lesson: Lesson | undefined = MOCK_LESSONS.find((l) => l.id === id);
   
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [isFinished, setIsFinished] = useState(false);
+  const [correctAnswersCount, setCorrectAnswersCount] = useState(0);
+  const [totalQuizSteps, setTotalQuizSteps] = useState(0);
+
+  // Compter le nombre total de quiz dans cette leçon au chargement
+  useState(() => {
+    const count = lesson.contents.filter(c => c.type === 'quiz').length;
+    setTotalQuizSteps(count);
+  });
 
   // Sécurité si leçon non trouvée
   if (!lesson) {
@@ -35,6 +44,31 @@ export default function LessonScreen() {
         <Text style={styles.errorText}>Leçon introuvable</Text>
         <Pressable onPress={() => router.back()} style={styles.button}>
           <Text style={styles.buttonText}>Retour</Text>
+        </Pressable>
+      </SafeAreaView>
+    );
+  }
+
+  // ÉCRAN DE BLOCAGE SI 0 VIE
+  if (hearts === 0) {
+    return (
+      <SafeAreaView style={styles.errorContainer}>
+        <Text style={styles.finishedIcon}>💔</Text>
+        <Text style={styles.errorText}>Plus de vies !</Text>
+        <Text style={styles.finishedSubtitle}>
+          Attendez 30 minutes ou achetez une recharge.
+        </Text>
+        
+        <Pressable 
+          style={[styles.button, { backgroundColor: tokens >= 50 ? COLORS.primary : COLORS.border, marginBottom: 10 }]} 
+          onPress={() => buyHearts()}
+          disabled={tokens < 50}
+        >
+          <Text style={styles.buttonText}>Recharger (50 🪙)</Text>
+        </Pressable>
+
+        <Pressable onPress={() => router.back()}>
+          <Text style={styles.metaText}>Plus tard</Text>
         </Pressable>
       </SafeAreaView>
     );
@@ -49,9 +83,14 @@ export default function LessonScreen() {
       setSelectedAnswer(null);
     } else {
       setIsFinished(true);
-      // Récompense : + jetons
-      addTokens(lesson.tokensReward);
-      completeLesson(lesson.id);
+      // Récompense uniquement si on a au moins 50% de réussite (si quiz présent)
+      const successRate = totalQuizSteps > 0 ? correctAnswersCount / totalQuizSteps : 1;
+      
+      if (successRate >= 0.5) {
+        const reward = Math.round(lesson.tokensReward * (successRate === 1 ? 1 : 0.5));
+        addTokens(reward);
+        completeLesson(lesson.id);
+      }
     }
   };
 
@@ -63,24 +102,35 @@ export default function LessonScreen() {
   // Écran de FIN de leçon
   // ────────────────────────────────────────────────────────────────────────
   if (isFinished) {
+    const successRate = totalQuizSteps > 0 ? correctAnswersCount / totalQuizSteps : 1;
+    const isPerfect = successRate === 1;
+    const hasPassed = successRate >= 0.5;
+    const reward = Math.round(lesson.tokensReward * (isPerfect ? 1 : 0.5));
+
     return (
       <SafeAreaView style={styles.finishedContainer}>
         <View style={styles.finishedContent}>
-          <Text style={styles.finishedIcon}>🎉</Text>
-          <Text style={styles.finishedTitle}>Félicitations !</Text>
+          <Text style={styles.finishedIcon}>{isPerfect ? '🎉' : hasPassed ? '👍' : '💪'}</Text>
+          <Text style={styles.finishedTitle}>
+            {isPerfect ? 'Félicitations !' : hasPassed ? 'Bien joué !' : 'Continue à t\'entraîner'}
+          </Text>
           <Text style={styles.finishedSubtitle}>
-            Vous avez complété la leçon "{lesson.title}"
+            {hasPassed 
+              ? `Vous avez complété la leçon "${lesson.title}" avec ${correctAnswersCount}/${totalQuizSteps} correctes.`
+              : `Tu peux faire mieux ! Revois la leçon pour gagner des jetons.`}
           </Text>
           
-          <View style={styles.rewardCard}>
-            <Text style={styles.rewardLabel}>RÉCOMPENSE</Text>
-            <Text style={styles.rewardValue}>+ {lesson.tokensReward} jetons 🪙</Text>
-          </View>
+          {hasPassed && (
+            <View style={styles.rewardCard}>
+              <Text style={styles.rewardLabel}>RÉCOMPENSE</Text>
+              <Text style={styles.rewardValue}>+ {reward} jetons 🪙</Text>
+            </View>
+          )}
         </View>
 
         <View style={styles.footer}>
           <Pressable style={styles.primaryButton} onPress={handleComplete}>
-            <Text style={styles.primaryButtonText}>Terminer</Text>
+            <Text style={styles.primaryButtonText}>{hasPassed ? 'Terminer' : 'Réessayer'}</Text>
           </Pressable>
         </View>
       </SafeAreaView>
@@ -110,6 +160,14 @@ export default function LessonScreen() {
               <Text style={styles.vocabDioula}>{step.dioula}</Text>
               <Text style={styles.vocabFrench}>{step.french}</Text>
               <Text style={styles.vocabPhonetic}>{step.phonetic}</Text>
+              
+              <Pressable 
+                style={styles.vocabAudioButton}
+                onPress={() => speak(step.dioula || '')}
+              >
+                <Ionicons name="volume-medium" size={24} color={COLORS.white} />
+                <Text style={styles.vocabAudioText}>Écouter</Text>
+              </Pressable>
             </View>
           </View>
         );
@@ -144,7 +202,16 @@ export default function LessonScreen() {
                   <Pressable
                     key={option}
                     style={btnStyle}
-                    onPress={() => !hasAnswered && setSelectedAnswer(option)}
+                    onPress={() => {
+                      if (!hasAnswered) {
+                        setSelectedAnswer(option);
+                        if (option !== step.correctAnswer) {
+                          recordMistake();
+                        } else {
+                          setCorrectAnswersCount(prev => prev + 1);
+                        }
+                      }
+                    }}
                     disabled={hasAnswered}
                   >
                     <Text style={textStyle}>{option}</Text>
@@ -172,13 +239,16 @@ export default function LessonScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      {/* HEADER : Bouton quitter + Barre de progression */}
+      {/* HEADER : Bouton quitter + Barre de progression + Vies */}
       <View style={styles.header}>
         <Pressable onPress={() => router.back()} style={styles.closeButton}>
           <Ionicons name="close" size={28} color={COLORS.textMuted} />
         </Pressable>
         <View style={styles.progressBarContainer}>
           <View style={[styles.progressBarFill, { width: `${progressPercent}%` }]} />
+        </View>
+        <View style={[styles.tokensChip, { marginLeft: 10, backgroundColor: COLORS.surfaceLight }]}>
+          <Text style={[styles.tokensText, { color: COLORS.primary }]}>❤️ {hearts}</Text>
         </View>
       </View>
 
@@ -288,6 +358,21 @@ const styles = StyleSheet.create({
     fontSize: 28,
     marginBottom: SPACING.xs,
   },
+  vocabAudioButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.primary,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+    borderRadius: RADIUS.full,
+    marginTop: SPACING.md,
+    gap: SPACING.xs,
+  },
+  vocabAudioText: {
+    ...FONTS.label,
+    color: COLORS.white,
+    fontWeight: 'bold',
+  },
   vocabFrench: {
     ...FONTS.body,
     color: COLORS.text,
@@ -317,8 +402,8 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.success,
   },
   optionWrong: {
-    borderColor: COLORS.danger,
-    backgroundColor: COLORS.danger,
+    borderColor: COLORS.error,
+    backgroundColor: COLORS.error,
   },
   optionText: {
     ...FONTS.label,
@@ -348,7 +433,7 @@ const styles = StyleSheet.create({
     color: COLORS.success,
   },
   feedbackTextError: {
-    color: COLORS.danger,
+    color: COLORS.error,
   },
   footer: {
     padding: SPACING.md,
@@ -389,6 +474,7 @@ const styles = StyleSheet.create({
     ...FONTS.screenTitle,
     color: COLORS.text,
     fontSize: 32,
+    textAlign: 'center',
     marginBottom: SPACING.sm,
   },
   finishedSubtitle: {
@@ -416,5 +502,16 @@ const styles = StyleSheet.create({
     ...FONTS.sectionTitle,
     color: COLORS.primary,
     fontSize: 24,
+  },
+  tokensChip: {
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: SPACING.xs,
+    borderRadius: RADIUS.full,
+  },
+  tokensText: {
+    ...FONTS.label,
+    color: COLORS.white,
+    fontWeight: 'bold',
   },
 });

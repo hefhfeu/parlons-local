@@ -12,6 +12,7 @@ import {
 import { COLORS, FONTS, RADIUS, SHADOWS, SPACING } from '../../constants/theme';
 import { useUser } from '../../contexts/UserContext';
 import { ALL_MOCK_DATA, MOCK_CATEGORIES } from '../../src/mock/dictionary';
+import { speak } from '../../utils/audio';
 
 type WordItem = (typeof ALL_MOCK_DATA)[number];
 
@@ -84,7 +85,7 @@ export default function DictionaryScreen() {
               <Text style={styles.wordEmoji}>{item.emoji}</Text>
               <Text style={styles.wordFrench}>{item.french}</Text>
             </View>
-            <Pressable>
+            <Pressable onPress={() => speak(item.dioula)}>
               <Text style={styles.audioButton}>🔊</Text>
             </Pressable>
           </View>
@@ -104,7 +105,7 @@ export default function DictionaryScreen() {
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Dictionnaire</Text>
-        <Text style={styles.headerSubtitle}>Français ↔ Dioula</Text>
+        <Text style={styles.headerSubtitle}>Français - Dioula</Text>
         <View style={styles.tokensChip}>
           <Text style={styles.tokensText}>🪙 {tokens}</Text>
         </View>

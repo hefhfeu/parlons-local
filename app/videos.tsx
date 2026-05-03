@@ -48,7 +48,7 @@ const MOCK_VIDEOS = [
 ];
 
 export default function VideosScreen() {
-  const { tokens } = useUser();
+  const { tokens, hearts } = useUser();
   const [activeVideo, setActiveVideo] = useState<string | null>(null);
 
   return (
@@ -58,8 +58,13 @@ export default function VideosScreen() {
           <Ionicons name="arrow-back" size={24} color={COLORS.white} />
         </Pressable>
         <Text style={styles.headerTitle}>Vidéos 🎥</Text>
-        <View style={styles.tokensChip}>
-          <Text style={styles.tokensText}>🪙 {tokens}</Text>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <View style={styles.tokensChip}>
+            <Text style={styles.tokensText}>❤️ {hearts}</Text>
+          </View>
+          <View style={styles.tokensChip}>
+            <Text style={styles.tokensText}>🪙 {tokens}</Text>
+          </View>
         </View>
       </View>
 

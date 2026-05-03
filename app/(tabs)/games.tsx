@@ -53,7 +53,7 @@ function getResultMessage(score: number) {
 }
 
 export default function GamesScreen() {
-  const { tokens, addTokens, addQuizResult } = useUser();
+  const { tokens, hearts, addTokens, addQuizResult, recordMistake, buyHearts, spendTokens } = useUser();
   const [mode, setMode] = useState<GameMode>('select');
   const [quizWords, setQuizWords] = useState<QuizWord[]>([]);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -61,6 +61,7 @@ export default function GamesScreen() {
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [resultReward, setResultReward] = useState(0);
   const [timeLeft, setTimeLeft] = useState(QUESTION_DURATION);
+  const [removedOptions, setRemovedOptions] = useState<string[]>([]);
 
   const timerAnim = useRef(new Animated.Value(1)).current;
   const questionTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -76,8 +77,10 @@ export default function GamesScreen() {
       ALL_MOCK_DATA.filter((word) => word.id !== currentWord.id).map((word) => word.dioula)
     ).slice(0, 3);
 
-    return shuffleArray([currentWord.dioula, ...wrongOptions]);
-  }, [currentWord]);
+    const allOptions = shuffleArray([currentWord.dioula, ...wrongOptions]);
+    // On filtre les options supprimées par l'indice
+    return allOptions.filter(opt => !removedOptions.includes(opt));
+  }, [currentWord, removedOptions]);
 
   useEffect(() => {
     if (mode !== 'quiz' || !currentWord || selectedAnswer) return undefined;
@@ -113,12 +116,20 @@ export default function GamesScreen() {
     []
   );
 
+  // Sécurité : Arrêt immédiat du jeu si plus de vies
+  useEffect(() => {
+    if (hearts === 0 && mode !== 'select') {
+      setMode('select');
+    }
+  }, [hearts, mode]);
+
   const startQuiz = () => {
     setQuizWords(getRandomWords(QUIZ_SIZE));
     setCurrentQuestionIndex(0);
     setScore(0);
     setSelectedAnswer(null);
     setResultReward(0);
+    setRemovedOptions([]);
     setMode('quiz');
   };
 
@@ -140,6 +151,7 @@ export default function GamesScreen() {
 
     setCurrentQuestionIndex((prev) => prev + 1);
     setSelectedAnswer(null);
+    setRemovedOptions([]);
   };
 
   const handleAnswer = (answer: string) => {
@@ -152,11 +164,26 @@ export default function GamesScreen() {
     const nextScore = isCorrect ? score + 1 : score;
 
     setSelectedAnswer(answer);
-    if (isCorrect) setScore(nextScore);
+    if (isCorrect) {
+      setScore(nextScore);
+    } else {
+      recordMistake(); // Une faute dans le quiz réduit le compteur vers la perte d'une vie
+    }
 
     nextRef.current = setTimeout(() => {
       goToNextQuestion(nextScore);
     }, 1000);
+  };
+
+  const handleHint = () => {
+    if (tokens >= 10 && !selectedAnswer && removedOptions.length === 0) {
+      if (spendTokens(10)) {
+        // On identifie 2 mauvaises réponses
+        const wrongOnes = options.filter(opt => opt !== currentWord.dioula);
+        const toRemove = shuffleArray(wrongOnes).slice(0, 2);
+        setRemovedOptions(toRemove);
+      }
+    }
   };
 
   const timerWidth = timerAnim.interpolate({
@@ -175,30 +202,52 @@ export default function GamesScreen() {
           )}
           <Text style={styles.headerTitle}>Jeux</Text>
         </View>
-        <View style={styles.tokensChip}>
-          <Text style={styles.tokensText}>🪙 {tokens}</Text>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <View style={styles.tokensChip}>
+            <Text style={styles.tokensText}>❤️ {hearts}</Text>
+          </View>
+          <View style={styles.tokensChip}>
+            <Text style={styles.tokensText}>🪙 {tokens}</Text>
+          </View>
         </View>
       </View>
 
       {mode === 'select' && (
         <View style={styles.content}>
-          <Pressable style={styles.selectionCard} onPress={startQuiz}>
-            <Text style={styles.selectionIcon}>🧠</Text>
-            <Text style={styles.selectionTitle}>Quiz</Text>
-            <Text style={styles.selectionDesc}>Teste ta traduction Dioula en 5 questions.</Text>
-          </Pressable>
+          {hearts === 0 ? (
+            <View style={styles.resultCard}>
+              <Text style={styles.selectionIcon}>💔</Text>
+              <Text style={styles.resultTitle}>Plus de vies !</Text>
+              <Text style={styles.resultMessage}>Attendez 30 minutes ou achetez une recharge pour jouer.</Text>
+              <Pressable 
+                style={[styles.primaryButton, { width: '100%', backgroundColor: tokens >= 50 ? COLORS.primary : COLORS.border }]} 
+                onPress={() => buyHearts()}
+                disabled={tokens < 50}
+              >
+                <Text style={styles.primaryButtonText}>Recharger (50 🪙)</Text>
+              </Pressable>
+            </View>
+          ) : (
+            <>
+              <Pressable style={styles.selectionCard} onPress={startQuiz}>
+                <Text style={styles.selectionIcon}>🧠</Text>
+                <Text style={styles.selectionTitle}>Quiz</Text>
+                <Text style={styles.selectionDesc}>Teste ta traduction Dioula en 5 questions.</Text>
+              </Pressable>
 
-          <Pressable style={styles.selectionCard} onPress={() => setMode('puzzle')}>
-            <Text style={styles.selectionIcon}>🧩</Text>
-            <Text style={styles.selectionTitle}>Puzzle</Text>
-            <Text style={styles.selectionDesc}>Assemble les syllabes pour former des mots.</Text>
-          </Pressable>
+              <Pressable style={styles.selectionCard} onPress={() => setMode('puzzle')}>
+                <Text style={styles.selectionIcon}>🧩</Text>
+                <Text style={styles.selectionTitle}>Puzzle</Text>
+                <Text style={styles.selectionDesc}>Assemble les syllabes pour former des mots.</Text>
+              </Pressable>
 
-          <Pressable style={styles.selectionCard} onPress={() => setMode('memory')}>
-            <Text style={styles.selectionIcon}>🃏</Text>
-            <Text style={styles.selectionTitle}>Mémoire</Text>
-            <Text style={styles.selectionDesc}>Retrouve les paires français ↔ Dioula.</Text>
-          </Pressable>
+              <Pressable style={styles.selectionCard} onPress={() => setMode('memory')}>
+                <Text style={styles.selectionIcon}>🃏</Text>
+                <Text style={styles.selectionTitle}>Mémoire</Text>
+                <Text style={styles.selectionDesc}>Retrouve les paires Français - Dioula.</Text>
+              </Pressable>
+            </>
+          )}
         </View>
       )}
 
@@ -211,7 +260,17 @@ export default function GamesScreen() {
           <View style={styles.timerTrack}>
             <Animated.View style={[styles.timerFill, { width: timerWidth }]} />
           </View>
-          <Text style={styles.timerText}>{timeLeft}s</Text>
+          
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Text style={styles.timerText}>{timeLeft}s</Text>
+            <Pressable 
+              style={[styles.hintButton, (tokens < 10 || removedOptions.length > 0) && { opacity: 0.5 }]} 
+              onPress={handleHint}
+              disabled={tokens < 10 || removedOptions.length > 0 || !!selectedAnswer}
+            >
+              <Text style={styles.hintButtonText}>💡 Indice (-10🪙)</Text>
+            </Pressable>
+          </View>
 
           <View style={styles.questionCard}>
             <Text style={styles.questionLabel}>Traduction de :</Text>
@@ -482,5 +541,18 @@ const styles = StyleSheet.create({
     ...FONTS.body,
     color: COLORS.text,
     fontWeight: '600',
+  },
+  hintButton: {
+    backgroundColor: COLORS.surfaceLight,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: 6,
+    borderRadius: RADIUS.full,
+    borderWidth: 1,
+    borderColor: COLORS.secondary,
+  },
+  hintButtonText: {
+    ...FONTS.caption,
+    color: COLORS.primary,
+    fontWeight: 'bold',
   },
 });
