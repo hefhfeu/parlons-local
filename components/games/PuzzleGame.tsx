@@ -1,0 +1,238 @@
+import React, { useState, useEffect } from 'react';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { COLORS, FONTS, RADIUS, SHADOWS, SPACING, HEIGHTS } from '../../constants/theme';
+import { ALL_MOCK_DATA } from '../../src/mock/dictionary';
+
+// Fonction de mélange de tableau
+function shuffleArray<T>(array: T[]) {
+  const copy = [...array];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+interface PuzzleGameProps {
+  onComplete: (tokensGained: number) => void;
+  onQuit: () => void;
+}
+
+const WORDS_COUNT = 5;
+const TOKENS_REWARD = 10;
+
+export default function PuzzleGame({ onComplete, onQuit }: PuzzleGameProps) {
+  const [words, setWords] = useState<typeof ALL_MOCK_DATA>([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  
+  // Lettres disponibles (mélangées)
+  const [availableLetters, setAvailableLetters] = useState<{id: string, char: string}[]>([]);
+  // Lettres placées par l'utilisateur
+  const [placedLetters, setPlacedLetters] = useState<{id: string, char: string}[]>([]);
+
+  // Initialisation des mots
+  useEffect(() => {
+    const randomWords = shuffleArray(ALL_MOCK_DATA).slice(0, WORDS_COUNT);
+    setWords(randomWords);
+  }, []);
+
+  // Initialisation des lettres pour le mot courant
+  useEffect(() => {
+    if (words.length > 0 && currentIndex < words.length) {
+      const currentWord = words[currentIndex].dioula.replace(/\s+/g, ''); // On enlève les espaces pour simplifier
+      
+      const letters = currentWord.split('').map((char, index) => ({
+        id: `${index}-${char}`,
+        char,
+      }));
+      
+      setAvailableLetters(shuffleArray(letters));
+      setPlacedLetters([]);
+    }
+  }, [words, currentIndex]);
+
+  const handleSelectLetter = (letter: {id: string, char: string}) => {
+    setAvailableLetters(prev => prev.filter(l => l.id !== letter.id));
+    setPlacedLetters(prev => [...prev, letter]);
+  };
+
+  const handleRemoveLetter = (letter: {id: string, char: string}) => {
+    setPlacedLetters(prev => prev.filter(l => l.id !== letter.id));
+    setAvailableLetters(prev => [...prev, letter]);
+  };
+
+  // Vérification
+  useEffect(() => {
+    if (words.length === 0 || currentIndex >= words.length) return;
+    
+    const targetWord = words[currentIndex].dioula.replace(/\s+/g, '');
+    const currentGuess = placedLetters.map(l => l.char).join('');
+
+    if (currentGuess === targetWord && availableLetters.length === 0) {
+      // Victoire pour ce mot !
+      setTimeout(() => {
+        if (currentIndex + 1 >= WORDS_COUNT) {
+          onComplete(TOKENS_REWARD);
+        } else {
+          setCurrentIndex(prev => prev + 1);
+        }
+      }, 500);
+    }
+  }, [placedLetters, availableLetters, currentIndex, words, onComplete]);
+
+  if (words.length === 0 || currentIndex >= words.length) {
+    return <View style={styles.container} />;
+  }
+
+  const currentWordData = words[currentIndex];
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <Text style={styles.progressText}>Mot {currentIndex + 1} / {WORDS_COUNT}</Text>
+        <Text style={styles.instruction}>Remets les lettres dans le bon ordre</Text>
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.frenchWord}>{currentWordData.french}</Text>
+      </View>
+
+      <View style={styles.playArea}>
+        {/* Zone des lettres placées */}
+        <View style={styles.dropZone}>
+          {placedLetters.length === 0 ? (
+            <Text style={styles.dropZonePlaceholder}>Tape sur les lettres...</Text>
+          ) : (
+            placedLetters.map(letter => (
+              <Pressable 
+                key={letter.id} 
+                style={[styles.letterBlock, styles.letterPlaced]}
+                onPress={() => handleRemoveLetter(letter)}
+              >
+                <Text style={styles.letterTextPlaced}>{letter.char}</Text>
+              </Pressable>
+            ))
+          )}
+        </View>
+
+        {/* Zone des lettres disponibles */}
+        <View style={styles.availableZone}>
+          {availableLetters.map(letter => (
+            <Pressable 
+              key={letter.id} 
+              style={styles.letterBlock}
+              onPress={() => handleSelectLetter(letter)}
+            >
+              <Text style={styles.letterText}>{letter.char}</Text>
+            </Pressable>
+          ))}
+        </View>
+      </View>
+
+      <View style={styles.footer}>
+        <Pressable style={styles.secondaryButton} onPress={onQuit}>
+          <Text style={styles.secondaryButtonText}>Quitter</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+  },
+  header: {
+    alignItems: 'center',
+    marginBottom: SPACING.lg,
+  },
+  progressText: {
+    ...FONTS.label,
+    color: COLORS.primary,
+    marginBottom: SPACING.xs,
+  },
+  instruction: {
+    ...FONTS.body,
+    color: COLORS.textMuted,
+  },
+  card: {
+    backgroundColor: COLORS.white,
+    padding: SPACING.xl,
+    borderRadius: RADIUS.lg,
+    alignItems: 'center',
+    marginBottom: SPACING.xl,
+    ...SHADOWS.card,
+  },
+  frenchWord: {
+    ...FONTS.sectionTitle,
+    color: COLORS.text,
+  },
+  playArea: {
+    flex: 1,
+  },
+  dropZone: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    minHeight: 80,
+    backgroundColor: 'rgba(192, 98, 47, 0.05)',
+    borderWidth: 2,
+    borderColor: COLORS.primary,
+    borderStyle: 'dashed',
+    borderRadius: RADIUS.md,
+    padding: SPACING.sm,
+    gap: SPACING.xs,
+    marginBottom: SPACING.xl,
+  },
+  dropZonePlaceholder: {
+    ...FONTS.body,
+    color: COLORS.textMuted,
+    marginTop: SPACING.md,
+  },
+  availableZone: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: SPACING.sm,
+  },
+  letterBlock: {
+    width: 48,
+    height: 48,
+    backgroundColor: COLORS.surface,
+    borderRadius: RADIUS.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...SHADOWS.card,
+    elevation: 2,
+  },
+  letterPlaced: {
+    backgroundColor: COLORS.primary,
+  },
+  letterText: {
+    ...FONTS.sectionTitle,
+    color: COLORS.text,
+  },
+  letterTextPlaced: {
+    ...FONTS.sectionTitle,
+    color: COLORS.white,
+  },
+  footer: {
+    marginTop: 'auto',
+    paddingTop: SPACING.xl,
+  },
+  secondaryButton: {
+    height: HEIGHTS.button,
+    borderRadius: RADIUS.full,
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  secondaryButtonText: {
+    ...FONTS.body,
+    color: COLORS.text,
+    fontWeight: '600',
+  },
+});

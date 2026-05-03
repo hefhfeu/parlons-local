@@ -45,9 +45,9 @@ export default function TabLayout() {
           backgroundColor: COLORS.white,
           borderTopColor: COLORS.border,
           borderTopWidth: 1,
-          height: HEIGHTS.tabBar + (Platform.OS === 'ios' ? 16 : 0),
-          paddingBottom: Platform.OS === 'ios' ? 16 : 8,
-          paddingTop: 6,
+          height: HEIGHTS.tabBar + (Platform.OS === 'ios' ? 32 : 24),
+          paddingBottom: Platform.OS === 'ios' ? 32 : 24,
+          paddingTop: 10,
           // Ombre légère au-dessus de la tab bar
           shadowColor: COLORS.dark,
           shadowOffset: { width: 0, height: -2 },

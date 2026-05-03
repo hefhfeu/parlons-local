@@ -27,6 +27,12 @@ export default function RootLayout() {
         {/* Connexion */}
         <Stack.Screen name="login" />
 
+        {/* Vidéos */}
+        <Stack.Screen name="videos" />
+
+        {/* Leçon Interactive */}
+        <Stack.Screen name="lesson" />
+
         {/* Application principale avec tabs */}
         <Stack.Screen name="(tabs)" />
       </Stack>

@@ -29,7 +29,7 @@ export default function HomeScreen() {
   const modules = [
     { key: 'dictionary', title: 'Dictionnaire', icon: '📖', action: 'Explorer', color: COLORS.primary, route: '/dictionary' },
     { key: 'games', title: 'Jeux', icon: '🎮', action: 'Jouer', color: COLORS.secondary, route: '/games' },
-    { key: 'videos', title: 'Vidéos', icon: '🎥', action: 'Découvrir', color: COLORS.success, route: undefined },
+    { key: 'videos', title: 'Vidéos', icon: '🎥', action: 'Découvrir', color: COLORS.success, route: '/videos' },
     { key: 'lessons', title: 'Leçons', icon: '📚', action: 'Apprendre', color: COLORS.primary, route: '/lessons' },
   ];
 
@@ -80,7 +80,7 @@ export default function HomeScreen() {
             <Text style={styles.moduleTitle}>{module.title}</Text>
             <Pressable
               onPress={() => {
-                if (module.route) router.push(module.route as '/dictionary' | '/games' | '/lessons');
+                if (module.route) router.push(module.route as '/dictionary' | '/games' | '/lessons' | '/videos');
               }}
               style={[styles.moduleButton, { backgroundColor: module.color }]}>
               <Text style={styles.moduleButtonText}>{module.action}</Text>

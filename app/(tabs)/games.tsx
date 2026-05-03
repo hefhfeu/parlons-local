@@ -11,6 +11,8 @@ import {
 } from '../../constants/theme';
 import { useUser } from '../../contexts/UserContext';
 import { ALL_MOCK_DATA } from '../../src/mock/dictionary';
+import PuzzleGame from '../../components/games/PuzzleGame';
+import MemoryGame from '../../components/games/MemoryGame';
 
 type GameMode = 'select' | 'quiz' | 'result' | 'puzzle' | 'memory';
 
@@ -244,27 +246,29 @@ export default function GamesScreen() {
 
       {mode === 'puzzle' && (
         <View style={styles.content}>
-          <View style={styles.resultCard}>
-            <Text style={styles.selectionIcon}>🧩</Text>
-            <Text style={styles.resultTitle}>Mode Puzzle</Text>
-            <Text style={styles.resultMessage}>Bientôt disponible ! Assemble les syllabes pour former des mots.</Text>
-          </View>
-          <Pressable style={styles.primaryButton} onPress={() => setMode('select')}>
-            <Text style={styles.primaryButtonText}>Retour aux jeux</Text>
-          </Pressable>
+          <PuzzleGame 
+            onComplete={(tokensGained) => {
+              addTokens(tokensGained);
+              setResultReward(tokensGained);
+              setScore(5); // Pour afficher le meilleur message de fin
+              setMode('result');
+            }} 
+            onQuit={() => setMode('select')} 
+          />
         </View>
       )}
 
       {mode === 'memory' && (
         <View style={styles.content}>
-          <View style={styles.resultCard}>
-            <Text style={styles.selectionIcon}>🃏</Text>
-            <Text style={styles.resultTitle}>Mode Mémoire</Text>
-            <Text style={styles.resultMessage}>Bientôt disponible ! Retrouve les paires français ↔ Dioula.</Text>
-          </View>
-          <Pressable style={styles.primaryButton} onPress={() => setMode('select')}>
-            <Text style={styles.primaryButtonText}>Retour aux jeux</Text>
-          </Pressable>
+          <MemoryGame 
+            onComplete={(tokensGained) => {
+              addTokens(tokensGained);
+              setResultReward(tokensGained);
+              setScore(5); // Pour afficher le meilleur message de fin
+              setMode('result');
+            }} 
+            onQuit={() => setMode('select')} 
+          />
         </View>
       )}
 
@@ -298,7 +302,7 @@ const styles = StyleSheet.create({
   },
   header: {
     backgroundColor: COLORS.primary,
-    paddingTop: SPACING.xl,
+    paddingTop: 50, // Ajusté à 50
     paddingHorizontal: SPACING.md,
     paddingBottom: SPACING.md,
     flexDirection: 'row',
