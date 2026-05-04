@@ -1,10 +1,10 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import { Animated, Image, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { COLORS, FONTS, GRADIENTS, SPACING } from '../constants/theme';
+import { COLORS, FONTS, GRADIENTS, SHADOWS, SPACING } from '../constants/theme';
 
 async function isUserConnected(): Promise<boolean> {
   // Placeholder auth check until Firebase Auth is wired.
@@ -13,13 +13,29 @@ async function isUserConnected(): Promise<boolean> {
 
 export default function SplashScreen() {
   const progress = useRef(new Animated.Value(0)).current;
+  const logoScale = useRef(new Animated.Value(0.3)).current;
+  const logoOpacity = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    Animated.timing(progress, {
-      toValue: 1,
-      duration: 2500,
-      useNativeDriver: false,
-    }).start();
+    // Animation en parallèle pour le logo et la barre de progression
+    Animated.parallel([
+      Animated.timing(progress, {
+        toValue: 1,
+        duration: 2500,
+        useNativeDriver: false,
+      }),
+      Animated.spring(logoScale, {
+        toValue: 1,
+        friction: 5,
+        tension: 40,
+        useNativeDriver: true,
+      }),
+      Animated.timing(logoOpacity, {
+        toValue: 1,
+        duration: 1000,
+        useNativeDriver: true,
+      }),
+    ]).start();
 
     const timeout = setTimeout(async () => {
       const connected = await isUserConnected();
@@ -28,10 +44,10 @@ export default function SplashScreen() {
       } else {
         router.replace('/onboarding');
       }
-    }, 2500);
+    }, 2800);
 
     return () => clearTimeout(timeout);
-  }, [progress]);
+  }, []);
 
   const barWidth = progress.interpolate({
     inputRange: [0, 1],
@@ -49,12 +65,16 @@ export default function SplashScreen() {
       </View>
 
       <View style={styles.content}>
-        <View style={styles.logoCircle}>
-          <Svg width={70} height={70} viewBox="0 0 100 100">
-            <Path d="M20 70 L50 20 L80 70 Z" fill={COLORS.white} />
-            <Circle cx="50" cy="78" r="7" fill={COLORS.white} />
-          </Svg>
-        </View>
+        <Animated.View style={[
+          styles.logoCircle, 
+          { transform: [{ scale: logoScale }], opacity: logoOpacity }
+        ]}>
+          <Image 
+            source={require('../assets/images/logo-p1.jpeg')} 
+            style={styles.logoImage}
+            resizeMode="contain"
+          />
+        </Animated.View>
 
         <Text style={styles.title}>ParlonsLocal</Text>
         <Text style={styles.tagline}>Apprends, Partage, Vis la culture Malinké</Text>
@@ -86,13 +106,19 @@ const styles = StyleSheet.create({
     gap: SPACING.md,
   },
   logoCircle: {
-    width: 124,
-    height: 124,
-    borderRadius: 62,
-    backgroundColor: 'rgba(255,255,255,0.18)',
+    width: 140,
+    height: 140,
+    borderRadius: 70,
+    backgroundColor: COLORS.white,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: SPACING.sm,
+    overflow: 'hidden',
+    ...SHADOWS.card,
+  },
+  logoImage: {
+    width: '80%',
+    height: '80%',
   },
   title: {
     ...FONTS.appTitle,

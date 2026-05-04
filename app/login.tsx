@@ -5,6 +5,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   Alert,
+  Image,
   Pressable,
   SafeAreaView,
   ScrollView,
@@ -39,7 +40,11 @@ export default function LoginScreen() {
       {/* ── Header ── */}
       <View style={styles.header}>
         <View style={styles.headerIconCircle}>
-          <Text style={styles.headerIcon}>👋</Text>
+          <Image 
+            source={require('../assets/images/logo-p1.jpeg')} 
+            style={styles.logoImage}
+            resizeMode="contain"
+          />
         </View>
         <Text style={styles.headerTitle}>Bon retour !</Text>
         <Text style={styles.headerSubtitle}>Connecte-toi pour continuer</Text>
@@ -140,16 +145,18 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: RADIUS.lg,
   },
   headerIconCircle: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: COLORS.white,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: SPACING.sm,
+    overflow: 'hidden',
   },
-  headerIcon: {
-    fontSize: 28,
+  logoImage: {
+    width: '80%',
+    height: '80%',
   },
   headerTitle: {
     ...FONTS.screenTitle,

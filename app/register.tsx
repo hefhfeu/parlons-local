@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Image,
   Pressable,
   SafeAreaView,
   ScrollView,
@@ -49,7 +50,13 @@ export default function RegisterScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <View style={styles.headerAvatar} />
+        <View style={styles.headerIconCircle}>
+          <Image 
+            source={require('../assets/images/logo-p1.jpeg')} 
+            style={styles.logoImage}
+            resizeMode="contain"
+          />
+        </View>
         <Text style={styles.headerTitle}>Créer mon compte</Text>
       </View>
 
@@ -158,13 +165,19 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: RADIUS.lg,
     borderBottomRightRadius: RADIUS.lg,
   },
-  headerAvatar: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+  headerIconCircle: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
     backgroundColor: COLORS.white,
-    opacity: 0.2,
+    alignItems: 'center',
+    justifyContent: 'center',
     marginBottom: SPACING.sm,
+    overflow: 'hidden',
+  },
+  logoImage: {
+    width: '80%',
+    height: '80%',
   },
   headerTitle: {
     ...FONTS.screenTitle,

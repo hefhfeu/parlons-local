@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 
 import { COLORS, FONTS, RADIUS, SHADOWS, SPACING } from '../../constants/theme';
@@ -39,7 +39,11 @@ export default function HomeScreen() {
       <View style={styles.header}>
         <View style={styles.headerLeft}>
           <View style={styles.avatar}>
-            <Text style={styles.avatarInitial}>{initial}</Text>
+            <Image 
+              source={require('../../assets/images/logo-p1.jpeg')} 
+              style={styles.logoImage}
+              resizeMode="contain"
+            />
           </View>
           <View>
             <Text style={styles.headerTitle}>Bonjour, {profile.pseudo.split(' ')[0]} 👋</Text>
@@ -125,16 +129,17 @@ const styles = StyleSheet.create({
     gap: SPACING.sm,
   },
   avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: COLORS.white,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
   },
-  avatarInitial: {
-    ...FONTS.sectionTitle,
-    color: COLORS.white,
+  logoImage: {
+    width: '80%',
+    height: '80%',
   },
   headerTitle: {
     ...FONTS.screenTitle,
