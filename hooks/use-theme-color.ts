@@ -1,10 +1,16 @@
-/**
- * ParlonsLocal — Hook utilitaire pour récupérer une couleur du thème.
- * Simplifié pour utiliser le design system `theme.js`.
- */
-
+import { useColorScheme } from 'react-native';
 import { COLORS } from '../constants/theme';
 
-export function useThemeColor(colorName: keyof typeof COLORS): string {
-  return COLORS[colorName];
+export function useThemeColor(
+  props: { light?: string; dark?: string },
+  colorName: keyof typeof COLORS
+) {
+  const theme = useColorScheme() ?? 'light';
+  const colorFromProps = props[theme];
+
+  if (colorFromProps) {
+    return colorFromProps;
+  } else {
+    return COLORS[colorName];
+  }
 }

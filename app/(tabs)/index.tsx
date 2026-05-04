@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
   header: {
     backgroundColor: COLORS.primary,
     paddingHorizontal: SPACING.md,
-    paddingTop: SPACING.xl,
+    paddingTop: 60,
     paddingBottom: SPACING.lg,
     flexDirection: 'row',
     justifyContent: 'space-between',

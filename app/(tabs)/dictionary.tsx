@@ -150,7 +150,7 @@ const styles = StyleSheet.create({
   },
   header: {
     backgroundColor: COLORS.primary,
-    paddingTop: SPACING.xl,
+    paddingTop: 60,
     paddingBottom: SPACING.md,
     paddingHorizontal: SPACING.md,
     alignItems: 'center',

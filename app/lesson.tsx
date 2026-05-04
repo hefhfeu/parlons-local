@@ -2,7 +2,7 @@
 // ParlonsLocal — Écran de leçon interactive
 // J-Crafters Studio — 2026
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   SafeAreaView,
   StyleSheet,
@@ -32,10 +32,12 @@ export default function LessonScreen() {
   const [totalQuizSteps, setTotalQuizSteps] = useState(0);
 
   // Compter le nombre total de quiz dans cette leçon au chargement
-  useState(() => {
-    const count = lesson.contents.filter(c => c.type === 'quiz').length;
-    setTotalQuizSteps(count);
-  });
+  useEffect(() => {
+    if (lesson) {
+      const count = lesson.contents.filter(c => c.type === 'quiz').length;
+      setTotalQuizSteps(count);
+    }
+  }, [lesson]);
 
   // Sécurité si leçon non trouvée
   if (!lesson) {
@@ -183,7 +185,7 @@ export default function LessonScreen() {
 
             <View style={styles.optionsList}>
               {step.options?.map((option) => {
-                let btnStyle = [styles.optionButton];
+                let btnStyle: any[] = [styles.optionButton];
                 let textStyle = [styles.optionText];
                 
                 if (hasAnswered) {
@@ -513,5 +515,11 @@ const styles = StyleSheet.create({
     ...FONTS.label,
     color: COLORS.white,
     fontWeight: 'bold',
+  },
+  metaText: {
+    ...FONTS.caption,
+    color: COLORS.textMuted,
+    textDecorationLine: 'underline',
+    marginTop: SPACING.sm,
   },
 });
