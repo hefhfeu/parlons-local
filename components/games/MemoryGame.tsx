@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, Pressable, Animated, ViewStyle, TextStyle } from 'react-native';
 import { COLORS, FONTS, RADIUS, SHADOWS, SPACING, HEIGHTS } from '../../constants/theme';
-import { ALL_MOCK_DATA } from '../../src/mock/dictionary';
 
 // Fonction de mélange de tableau
 function shuffleArray<T>(array: T[]) {
@@ -14,6 +13,7 @@ function shuffleArray<T>(array: T[]) {
 }
 
 interface MemoryGameProps {
+  dictionary: any[];
   onComplete: (tokensGained: number) => void;
   onQuit: () => void;
 }
@@ -30,7 +30,7 @@ type CardData = {
 const PAIRS_COUNT = 6;
 const TOKENS_REWARD = 15;
 
-export default function MemoryGame({ onComplete, onQuit }: MemoryGameProps) {
+export default function MemoryGame({ dictionary, onComplete, onQuit }: MemoryGameProps) {
   const [cards, setCards] = useState<CardData[]>([]);
   const [flippedIndices, setFlippedIndices] = useState<number[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -38,7 +38,8 @@ export default function MemoryGame({ onComplete, onQuit }: MemoryGameProps) {
 
   // Initialisation du jeu
   useEffect(() => {
-    const randomWords = shuffleArray(ALL_MOCK_DATA).slice(0, PAIRS_COUNT);
+    if (!dictionary || dictionary.length === 0) return;
+    const randomWords = shuffleArray(dictionary).slice(0, PAIRS_COUNT);
     const initialCards: CardData[] = [];
     
     randomWords.forEach((word) => {

@@ -13,7 +13,8 @@ import {
 import { router } from 'expo-router';
 
 import { COLORS, FONTS, HEIGHTS, RADIUS, SPACING } from '../constants/theme';
-import { MOCK_SALUTATIONS } from '../src/mock/dictionary';
+import { collection, getDocs, limit, query, where } from 'firebase/firestore';
+import { db } from '../src/services/firebase';
 
 const { width } = Dimensions.get('window');
 
@@ -38,6 +39,23 @@ const slides = [
 export default function OnboardingScreen() {
   const listRef = useRef<FlatList<(typeof slides)[number]>>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [salutations, setSalutations] = useState<{ french: string, dioula: string }[]>([]);
+
+  React.useEffect(() => {
+    const fetchSalutations = async () => {
+      try {
+        const q = query(collection(db, 'dictionary'), where('category', '==', 'salutations'), limit(3));
+        const snapshot = await getDocs(q);
+        const data = snapshot.docs.map(doc => doc.data() as { french: string, dioula: string });
+        if (data.length > 0) {
+          setSalutations(data);
+        }
+      } catch (error) {
+        console.error("Failed to load salutations:", error);
+      }
+    };
+    fetchSalutations();
+  }, []);
 
   const goToNext = () => {
     if (currentIndex < slides.length - 1) {
@@ -48,18 +66,18 @@ export default function OnboardingScreen() {
   };
 
   const renderSlideOne = () => {
-    const words = [
+    const words = salutations.length === 3 ? salutations : [
       {
         french: 'Bonjour matin',
-        dioula: MOCK_SALUTATIONS[0]?.dioula ?? 'I ni sogoma',
+        dioula: 'I ni sogoma',
       },
       {
         french: 'Bonjour journée',
-        dioula: MOCK_SALUTATIONS[1]?.dioula ?? 'I ni tile',
+        dioula: 'I ni tile',
       },
       {
         french: 'Bonsoir',
-        dioula: MOCK_SALUTATIONS[2]?.dioula ?? 'I ni wula',
+        dioula: 'I ni wula',
       },
     ];
 

@@ -90,10 +90,11 @@ export async function scheduleDailyReminder(hour: number = 19, minute: number = 
         data: { screen: '/lessons' },
       },
       trigger: {
+        type: 'calendar',
         hour,
         minute,
         repeats: true,
-      },
+      } as any,
     });
     console.log(`Rappel programmé à ${hour}:${minute}`);
   } catch (e) {

@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, Pressable, ViewStyle, TextStyle } from 'react-native';
 import { COLORS, FONTS, RADIUS, SHADOWS, SPACING, HEIGHTS } from '../../constants/theme';
-import { ALL_MOCK_DATA } from '../../src/mock/dictionary';
 import { useUser } from '../../contexts/UserContext';
 
 // Fonction de mélange de tableau
@@ -15,6 +14,7 @@ function shuffleArray<T>(array: T[]) {
 }
 
 interface PuzzleGameProps {
+  dictionary: any[];
   onComplete: (tokensGained: number) => void;
   onQuit: () => void;
 }
@@ -22,9 +22,9 @@ interface PuzzleGameProps {
 const WORDS_COUNT = 5;
 const TOKENS_REWARD = 10;
 
-export default function PuzzleGame({ onComplete, onQuit }: PuzzleGameProps) {
+export default function PuzzleGame({ dictionary, onComplete, onQuit }: PuzzleGameProps) {
   const { tokens, spendTokens } = useUser();
-  const [words, setWords] = useState<typeof ALL_MOCK_DATA>([]);
+  const [words, setWords] = useState<any[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   
   // Lettres disponibles (mélangées)
@@ -34,16 +34,18 @@ export default function PuzzleGame({ onComplete, onQuit }: PuzzleGameProps) {
 
   // Initialisation des mots
   useEffect(() => {
-    const randomWords = shuffleArray(ALL_MOCK_DATA).slice(0, WORDS_COUNT);
-    setWords(randomWords);
-  }, []);
+    if (dictionary && dictionary.length > 0) {
+      const randomWords = shuffleArray(dictionary).slice(0, WORDS_COUNT);
+      setWords(randomWords);
+    }
+  }, [dictionary]);
 
   // Initialisation des lettres pour le mot courant
   useEffect(() => {
     if (words.length > 0 && currentIndex < words.length) {
       const currentWord = words[currentIndex].dioula.replace(/\s+/g, ''); // On enlève les espaces pour simplifier
       
-      const letters = currentWord.split('').map((char, index) => ({
+      const letters = currentWord.split('').map((char: string, index: number) => ({
         id: `${index}-${char}`,
         char,
       }));

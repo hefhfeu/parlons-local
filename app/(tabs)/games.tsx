@@ -10,9 +10,11 @@ import {
   SPACING,
 } from '../../constants/theme';
 import { useUser } from '../../contexts/UserContext';
-import { ALL_MOCK_DATA } from '../../src/mock/dictionary';
 import PuzzleGame from '../../components/games/PuzzleGame';
 import MemoryGame from '../../components/games/MemoryGame';
+import { collection, getDocs, query } from 'firebase/firestore';
+import { db } from '../../src/services/firebase';
+import { ActivityIndicator } from 'react-native';
 
 type GameMode = 'select' | 'quiz' | 'result' | 'puzzle' | 'memory';
 
@@ -36,8 +38,8 @@ function shuffleArray<T>(array: T[]) {
   return copy;
 }
 
-function getRandomWords(size: number) {
-  return shuffleArray(ALL_MOCK_DATA).slice(0, size) as QuizWord[];
+function getRandomWords(sourceArray: QuizWord[], size: number) {
+  return shuffleArray(sourceArray).slice(0, size);
 }
 
 function getReward(score: number) {
@@ -62,6 +64,24 @@ export default function GamesScreen() {
   const [resultReward, setResultReward] = useState(0);
   const [timeLeft, setTimeLeft] = useState(QUESTION_DURATION);
   const [removedOptions, setRemovedOptions] = useState<string[]>([]);
+  const [allWords, setAllWords] = useState<QuizWord[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchDictionary = async () => {
+      try {
+        const q = query(collection(db, 'dictionary'));
+        const snap = await getDocs(q);
+        const data = snap.docs.map(doc => ({ id: doc.id, ...doc.data() } as QuizWord));
+        setAllWords(data);
+      } catch (e) {
+        console.error(e);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchDictionary();
+  }, []);
 
   const timerAnim = useRef(new Animated.Value(1)).current;
   const questionTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -74,7 +94,7 @@ export default function GamesScreen() {
     if (!currentWord) return [];
 
     const wrongOptions = shuffleArray(
-      ALL_MOCK_DATA.filter((word) => word.id !== currentWord.id).map((word) => word.dioula)
+      allWords.filter((word) => word.id !== currentWord.id).map((word) => word.dioula)
     ).slice(0, 3);
 
     const allOptions = shuffleArray([currentWord.dioula, ...wrongOptions]);
@@ -124,7 +144,7 @@ export default function GamesScreen() {
   }, [hearts, mode]);
 
   const startQuiz = () => {
-    setQuizWords(getRandomWords(QUIZ_SIZE));
+    setQuizWords(getRandomWords(allWords, QUIZ_SIZE));
     setCurrentQuestionIndex(0);
     setScore(0);
     setSelectedAnswer(null);
@@ -214,7 +234,11 @@ export default function GamesScreen() {
 
       {mode === 'select' && (
         <View style={styles.content}>
-          {hearts === 0 ? (
+          {loading ? (
+            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+              <ActivityIndicator size="large" color={COLORS.primary} />
+            </View>
+          ) : hearts === 0 ? (
             <View style={styles.resultCard}>
               <Text style={styles.selectionIcon}>💔</Text>
               <Text style={styles.resultTitle}>Plus de vies !</Text>
@@ -306,6 +330,7 @@ export default function GamesScreen() {
       {mode === 'puzzle' && (
         <View style={styles.content}>
           <PuzzleGame 
+            dictionary={allWords}
             onComplete={(tokensGained) => {
               addTokens(tokensGained);
               setResultReward(tokensGained);
@@ -320,6 +345,7 @@ export default function GamesScreen() {
       {mode === 'memory' && (
         <View style={styles.content}>
           <MemoryGame 
+            dictionary={allWords}
             onComplete={(tokensGained) => {
               addTokens(tokensGained);
               setResultReward(tokensGained);

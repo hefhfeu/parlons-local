@@ -11,7 +11,7 @@ import {
 
 import { COLORS, FONTS, RADIUS, SHADOWS, SPACING } from '../../constants/theme';
 import { useUser } from '../../contexts/UserContext';
-import { MOCK_CATEGORIES, ALL_MOCK_DATA, WordItem } from '../../src/mock/dictionary';
+import { MOCK_CATEGORIES, WordItem } from '../../src/mock/dictionary';
 import { speak } from '../../utils/audio';
 
 import { collection, getDocs, query, orderBy } from 'firebase/firestore';
