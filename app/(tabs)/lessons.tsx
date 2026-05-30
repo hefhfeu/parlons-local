@@ -5,8 +5,12 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { COLORS, FONTS, RADIUS, SHADOWS, SPACING } from '../../constants/theme';
 import { useUser } from '../../contexts/UserContext';
-import { MOCK_LESSONS, Lesson } from '../../src/mock/lessons';
-import { MOCK_PREMIUM, PremiumContent } from '../../src/mock/premium';
+import { Lesson } from '../../src/mock/lessons';
+import { PremiumContent } from '../../src/mock/premium';
+
+import { collection, getDocs, query, orderBy } from 'firebase/firestore';
+import { db } from '../../src/services/firebase';
+import { ActivityIndicator } from 'react-native';
 
 export default function LessonsScreen() {
   const { 
@@ -18,6 +22,35 @@ export default function LessonsScreen() {
     buyPremium,
     spendTokens 
   } = useUser();
+
+  const [lessons, setLessons] = React.useState<Lesson[]>([]);
+  const [premium, setPremium] = React.useState<PremiumContent[]>([]);
+  const [loading, setLoading] = React.useState(true);
+
+  // ── Chargement des données Firestore ──
+  React.useEffect(() => {
+    const fetchData = async () => {
+      try {
+        // 1. Charger les Leçons
+        const lessonsRef = collection(db, 'lessons');
+        const lessonsSnap = await getDocs(lessonsRef);
+        const lessonsData = lessonsSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Lesson));
+        setLessons(lessonsData);
+
+        // 2. Charger le Premium
+        const premiumRef = collection(db, 'premium');
+        const premiumSnap = await getDocs(premiumRef);
+        const premiumData = premiumSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as PremiumContent));
+        setPremium(premiumData);
+      } catch (error) {
+        console.error("Erreur de chargement des leçons:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
 
   const renderLessonCard = ({ item, index }: { item: Lesson, index: number }) => {
     // Une leçon est bloquée si elle n'est pas dans unlockedLessons ET que ce n'est pas la première
@@ -115,7 +148,7 @@ export default function LessonsScreen() {
     <View style={styles.premiumContainer}>
       <Text style={styles.premiumSectionTitle}>Culture & Traditions 🌟</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.premiumScroll}>
-        {MOCK_PREMIUM.map((item) => {
+        {premium.map((item) => {
           const isBought = unlockedPremium.includes(item.id);
           return (
             <Pressable 
@@ -159,13 +192,15 @@ export default function LessonsScreen() {
       </View>
 
       <FlatList
-        data={MOCK_LESSONS}
+        data={lessons}
         renderItem={({ item, index }) => renderLessonCard({ item, index })}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.listContainer}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
-          hearts === 0 ? (
+          loading ? (
+            <ActivityIndicator size="large" color={COLORS.white} style={{ marginVertical: SPACING.xl }} />
+          ) : hearts === 0 ? (
             <View style={styles.blockCard}>
               <Text style={styles.blockIcon}>💔</Text>
               <Text style={styles.blockTitle}>Plus de vies !</Text>
@@ -173,7 +208,7 @@ export default function LessonsScreen() {
             </View>
           ) : null
         }
-        ListFooterComponent={renderPremiumSection}
+        ListFooterComponent={!loading ? renderPremiumSection : null}
       />
     </View>
   );

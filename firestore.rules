@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Règle par défaut : Personne n'accède à rien
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Collection Users : Seul le propriétaire peut lire/écrire ses données
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Collection Content (Leçons, Dictionnaire) : Tout le monde peut lire, seul l'admin peut écrire
+    match /lessons/{lessonId} {
+      allow read: if true;
+      allow write: if false; // À gérer via Cloud Functions ou Admin SDK plus tard
+    }
+
+    match /dictionary/{wordId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /premium/{premiumId} {
+      allow read: if true;
+      allow write: if false;
+    }
+  }
+}

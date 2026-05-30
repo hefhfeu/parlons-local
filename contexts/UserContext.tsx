@@ -21,8 +21,12 @@ export interface QuizResult {
 }
 
 export interface UserState {
+  // Firebase
+  loading: boolean;
+  currentUser: User | null;
   // Profil
   profile: UserProfile;
+// ...
   // Progression & Économie
   tokens: number;
   hearts: number;
@@ -92,22 +96,122 @@ export function useUser(): UserContextType {
 // ─────────────────────────────────────────
 // Provider
 // ─────────────────────────────────────────
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { doc, getDoc, onSnapshot, updateDoc } from 'firebase/firestore';
+import { auth, db } from '../src/services/firebase';
+import { COLORS } from '../constants/theme';
+import { registerForPushNotificationsAsync, scheduleDailyReminder } from '../utils/notifications';
+
+// ... (Interfaces restent identiques)
+
 export function UserProvider({ children }: { children: React.ReactNode }) {
-  // ── State ──
+  // ── State Firebase ──
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  // ── State Applicatif ──
   const [profile, setProfile] = useState<UserProfile>(DEFAULT_PROFILE);
-  const [tokens, setTokens] = useState(120);
+  const [tokens, setTokens] = useState(0);
   const [hearts, setHearts] = useState(5);
   const [mistakesCount, setMistakesCount] = useState(0);
   const [lastHeartLossTime, setLastHeartLossTime] = useState<string | null>(null);
   
-  const [streak] = useState(7);
+  const [streak, setStreak] = useState(0);
   const [masteredWordIds, setMasteredWordIds] = useState<Set<string>>(new Set());
   const [completedLessonIds, setCompletedLessonIds] = useState<Set<string>>(new Set());
   const [quizHistory, setQuizHistory] = useState<QuizResult[]>([]);
-  const [dailyWordsLearned, setDailyWordsLearned] = useState(3);
+  const [dailyWordsLearned, setDailyWordsLearned] = useState(0);
   const [dailyWordsGoal] = useState(10);
-  const [unlockedLessons, setUnlockedLessons] = useState<string[]>(['l1']);
+  const [unlockedLessons, setUnlockedLessons] = useState<string[]>([]);
   const [unlockedPremium, setUnlockedPremium] = useState<string[]>([]);
+
+  // ── 1. Écouteur d'Authentification ──
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setCurrentUser(user);
+      if (!user) {
+        setLoading(false);
+        // Optionnel : Reset le state si déconnecté
+      }
+    });
+    return unsubscribe;
+  }, []);
+
+  // ── 2. Écouteur Firestore (Temps Réel) ──
+  useEffect(() => {
+    if (!currentUser) return;
+
+    const userDocRef = doc(db, 'users', currentUser.uid);
+    const unsubscribe = onSnapshot(userDocRef, (docSnap) => {
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        setProfile({
+          pseudo: data.pseudo || '',
+          email: data.email || '',
+          avatarColor: data.avatarColor || COLORS.primary,
+          level: data.level || 'Débutant',
+        });
+        setTokens(data.tokens || 0);
+        setHearts(data.hearts ?? 5);
+        setMistakesCount(data.mistakesCount || 0);
+        setLastHeartLossTime(data.lastHeartLossTime || null);
+        setStreak(data.streak || 0);
+        setUnlockedLessons(data.unlockedLessons || []);
+        setUnlockedPremium(data.unlockedPremium || []);
+        // Note: Pour les Sets, on transforme l'array Firestore en Set
+        setMasteredWordIds(new Set(data.masteredWordIds || []));
+        setCompletedLessonIds(new Set(data.completedLessonIds || []));
+        setQuizHistory(data.quizHistory || []);
+
+        // ── 3. Logique de Streak (Série) ──
+        const now = new Date();
+        const todayStr = now.toISOString().split('T')[0]; // YYYY-MM-DD
+        const lastActiveDate = data.lastActiveDate || '';
+
+        if (lastActiveDate !== todayStr) {
+          const lastDate = new Date(lastActiveDate);
+          const diffTime = now.getTime() - lastDate.getTime();
+          const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
+          if (diffDays === 1) {
+            // Jour consécutif
+            updateDoc(userDocRef, { 
+              streak: (data.streak || 0) + 1,
+              lastActiveDate: todayStr 
+            });
+          } else if (diffDays > 1 || !lastActiveDate) {
+            // Interruption ou premier jour
+            updateDoc(userDocRef, { 
+              streak: 1,
+              lastActiveDate: todayStr 
+            });
+          }
+        }
+      }
+      setLoading(false);
+    }, (error) => {
+      console.error("Erreur Firestore:", error);
+      setLoading(false);
+    });
+
+    return unsubscribe;
+  }, [currentUser]);
+
+  // ── 4. Gestion des Notifications ──
+  useEffect(() => {
+    if (!currentUser) return;
+
+    const setupNotifications = async () => {
+      const token = await registerForPushNotificationsAsync();
+      if (token) {
+        updateFirestore({ pushToken: token });
+      }
+      // Planifier un rappel par défaut à 19h
+      scheduleDailyReminder(19, 0);
+    };
+
+    setupNotifications();
+  }, [currentUser]);
 
   // ── Logique de Régénération des Vies (30 min) ──
   useEffect(() => {
@@ -134,79 +238,72 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     return () => clearInterval(interval);
   }, [hearts, lastHeartLossTime]);
 
+  const updateFirestore = async (updates: any) => {
+    if (!currentUser) return;
+    try {
+      await updateDoc(doc(db, 'users', currentUser.uid), updates);
+    } catch (error) {
+      console.error("Erreur de mise à jour Firestore:", error);
+    }
+  };
+
   // ── Actions ──
   const updateProfile = useCallback((updates: Partial<UserProfile>) => {
-    setProfile((prev) => ({ ...prev, ...updates }));
-  }, []);
+    updateFirestore(updates);
+  }, [currentUser]);
 
   const addTokens = useCallback((amount: number) => {
-    setTokens((prev) => prev + amount);
-  }, []);
+    updateFirestore({ tokens: tokens + amount });
+  }, [currentUser, tokens]);
 
   const spendTokens = useCallback((amount: number) => {
-    let success = false;
-    setTokens((prev) => {
-      if (prev >= amount) {
-        success = true;
-        return prev - amount;
-      }
-      return prev;
-    });
-    return success;
-  }, []);
+    if (tokens >= amount) {
+      updateFirestore({ tokens: tokens - amount });
+      return true;
+    }
+    return false;
+  }, [currentUser, tokens]);
 
   const recordMistake = useCallback(() => {
-    setMistakesCount((prev) => {
-      const next = prev + 1;
-      if (next >= 3) {
-        setHearts((h) => Math.max(0, h - 1));
-        return 0; // Reset les fautes
-      }
-      return next;
-    });
-  }, []);
-
-  // Déclencher le chrono dès qu'on perd une vie (si le chrono n'est pas déjà actif)
-  useEffect(() => {
-    if (hearts < 5 && !lastHeartLossTime) {
-      setLastHeartLossTime(new Date().toISOString());
+    const nextMistakes = mistakesCount + 1;
+    if (nextMistakes >= 3) {
+      updateFirestore({ 
+        mistakesCount: 0, 
+        hearts: Math.max(0, hearts - 1) 
+      });
+    } else {
+      updateFirestore({ mistakesCount: nextMistakes });
     }
-  }, [hearts, lastHeartLossTime]);
+  }, [currentUser, mistakesCount, hearts]);
 
   const buyHearts = useCallback(() => {
-    let success = false;
-    setTokens((prev) => {
-      if (prev >= 50) {
-        success = true;
-        setHearts(5);
-        setLastHeartLossTime(null);
-        setMistakesCount(0);
-        return prev - 50;
-      }
-      return prev;
-    });
-    return success;
-  }, []);
+    if (tokens >= 50) {
+      updateFirestore({ 
+        tokens: tokens - 50, 
+        hearts: 5, 
+        mistakesCount: 0,
+        lastHeartLossTime: null 
+      });
+      return true;
+    }
+    return false;
+  }, [currentUser, tokens]);
 
   const markWordMastered = useCallback((wordId: string) => {
-    setMasteredWordIds((prev) => {
-      if (prev.has(wordId)) return prev;
-      const next = new Set(prev);
-      next.add(wordId);
-      return next;
+    if (masteredWordIds.has(wordId)) return;
+    const nextWords = Array.from(masteredWordIds);
+    nextWords.push(wordId);
+    updateFirestore({ 
+      masteredWordIds: nextWords,
+      tokens: tokens + 2 
     });
-    // +2 jetons par mot maîtrisé
-    setTokens((prev) => prev + 2);
-  }, []);
+  }, [currentUser, masteredWordIds, tokens]);
 
   const unmarkWordMastered = useCallback((wordId: string) => {
-    setMasteredWordIds((prev) => {
-      if (!prev.has(wordId)) return prev;
-      const next = new Set(prev);
-      next.delete(wordId);
-      return next;
-    });
-  }, []);
+    if (!masteredWordIds.has(wordId)) return;
+    const nextWords = Array.from(masteredWordIds).filter(id => id !== wordId);
+    updateFirestore({ masteredWordIds: nextWords });
+  }, [currentUser, masteredWordIds]);
 
   const isWordMastered = useCallback(
     (wordId: string) => masteredWordIds.has(wordId),
@@ -214,15 +311,14 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   );
 
   const completeLesson = useCallback((lessonId: string) => {
-    setCompletedLessonIds((prev) => {
-      if (prev.has(lessonId)) return prev;
-      const next = new Set(prev);
-      next.add(lessonId);
-      return next;
+    if (completedLessonIds.has(lessonId)) return;
+    const nextLessons = Array.from(completedLessonIds);
+    nextLessons.push(lessonId);
+    updateFirestore({ 
+      completedLessonIds: nextLessons,
+      tokens: tokens + 5 
     });
-    // +5 jetons par leçon terminée
-    setTokens((prev) => prev + 5);
-  }, []);
+  }, [currentUser, completedLessonIds, tokens]);
 
   const isLessonCompleted = useCallback(
     (lessonId: string) => completedLessonIds.has(lessonId),
@@ -230,34 +326,44 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   );
 
   const addQuizResult = useCallback((score: number, total: number) => {
-    setQuizHistory((prev) => [
-      ...prev,
-      { score, total, date: new Date().toISOString() },
-    ]);
-  }, []);
+    const newResult = { score, total, date: new Date().toISOString() };
+    updateFirestore({ 
+      quizHistory: [...quizHistory, newResult] 
+    });
+  }, [currentUser, quizHistory]);
 
   const incrementDailyWords = useCallback(() => {
-    setDailyWordsLearned((prev) => prev + 1);
+    setDailyWordsLearned(prev => prev + 1); // Reste local pour l'instant (session)
   }, []);
 
   const unlockLesson = useCallback((lessonId: string) => {
-    if (spendTokens(50)) {
-      setUnlockedLessons((prev) => [...prev, lessonId]);
+    if (tokens >= 50) {
+      const nextUnlocked = [...unlockedLessons, lessonId];
+      updateFirestore({ 
+        tokens: tokens - 50, 
+        unlockedLessons: nextUnlocked 
+      });
     }
-  }, [spendTokens]);
+  }, [currentUser, tokens, unlockedLessons]);
 
   const buyPremium = useCallback((premiumId: string, cost: number) => {
-    if (spendTokens(cost)) {
-      setUnlockedPremium((prev) => [...prev, premiumId]);
+    if (tokens >= cost) {
+      const nextPremium = [...unlockedPremium, premiumId];
+      updateFirestore({ 
+        tokens: tokens - cost, 
+        unlockedPremium: nextPremium 
+      });
       return true;
     }
     return false;
-  }, [spendTokens]);
+  }, [currentUser, tokens, unlockedPremium]);
 
   // ── Valeur du Context ──
   const value = useMemo<UserContextType>(
     () => ({
       // State
+      loading,
+      currentUser,
       profile,
       tokens,
       hearts,

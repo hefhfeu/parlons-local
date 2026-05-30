@@ -71,6 +71,22 @@ export const MOCK_WORDS: WordItem[] = [
 // Maison & Village
 { id: 'm1', french: 'Maison', dioula: 'So', phonetic: 'so', category: 'maison', emoji: '🏠' },
 { id: 'm2', french: 'Village', dioula: 'Dougou', phonetic: 'dou-gou', category: 'maison', emoji: '🏘️' },
+// Nourriture
+{ id: 'no1', french: 'Viande', dioula: 'Sogo', phonetic: 'so-go', category: 'nourriture', emoji: '🥩' },
+{ id: 'no2', french: 'Riz', dioula: 'Malo', phonetic: 'ma-lo', category: 'nourriture', emoji: '🍚' },
+{ id: 'no3', french: 'Lait', dioula: 'Nono', phonetic: 'no-no', category: 'nourriture', emoji: '🥛' },
+{ id: 'no4', french: 'Poisson', dioula: 'Diégué', phonetic: 'dié-gué', category: 'nourriture', emoji: '🐟' },
+{ id: 'no5', french: 'Sel', dioula: 'Kogo', phonetic: 'ko-go', category: 'nourriture', emoji: '🧂' },
+// Vêtements
+{ id: 'v1', french: 'Habit', dioula: 'Fani', phonetic: 'fa-ni', category: 'vetements', emoji: '👕' },
+{ id: 'v2', french: 'Pantalon', dioula: 'Kourousi', phonetic: 'kou-rou-si', category: 'vetements', emoji: '👖' },
+{ id: 'v3', french: 'Chaussure', dioula: 'Sabara', phonetic: 'sa-ba-ra', category: 'vetements', emoji: '👞' },
+{ id: 'v4', french: 'Chapeau', dioula: 'Fougoulan', phonetic: 'fou-gou-lan', category: 'vetements', emoji: '🧢' },
+// Émotions
+{ id: 'e1', french: 'Peur', dioula: 'Siran', phonetic: 'si-ran', category: 'emotions', emoji: '😨' },
+{ id: 'e2', french: 'Joie', dioula: 'Nisondiya', phonetic: 'ni-son-di-ya', category: 'emotions', emoji: '😄' },
+{ id: 'e3', french: 'Colère', dioula: 'Dimin', phonetic: 'di-min', category: 'emotions', emoji: '😡' },
+{ id: 'e4', french: 'Honte', dioula: 'Malo', phonetic: 'ma-lo', category: 'emotions', emoji: '😳' },
 ];
 // Toutes les catégories disponibles dans l'app
 export const MOCK_CATEGORIES = [
@@ -83,6 +99,13 @@ export const MOCK_CATEGORIES = [
 { key: 'chiffres', label: 'Chiffres', icon: '🔢' },
 { key: 'actions', label: 'Actions', icon: '⚡' },
 { key: 'maison', label: 'Maison', icon: '🏠' },
+{ key: 'nourriture', label: 'Nourriture', icon: '🍲' },
+{ key: 'vetements', label: 'Vêtements', icon: '👕' },
+{ key: 'emotions', label: 'Émotions', icon: '😊' },
+{ key: 'commerce', label: 'Commerce', icon: '💼' },
+{ key: 'sante', label: 'Santé', icon: '🏥' },
+{ key: 'religion', label: 'Religion', icon: '🕌' },
+{ key: 'metiers', label: 'Métiers', icon: '⚒️' },
 ];
 // Toutes les données fusionnées pour la recherche globale
 export const ALL_MOCK_DATA: WordItem[] = [...MOCK_SALUTATIONS, ...MOCK_WORDS];

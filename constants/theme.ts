@@ -27,15 +27,15 @@ export const GRADIENTS = {
   dark: ['#1A0A00', '#2D1200'],
 } as const;
 
-export const FONTS: Record<string, TextStyle> = {
-  appTitle: { fontSize: 36, fontWeight: '700', fontFamily: 'Georgia' },
-  screenTitle: { fontSize: 22, fontWeight: '700' },
-  sectionTitle: { fontSize: 18, fontWeight: '600' },
-  body: { fontSize: 14, fontWeight: '400', lineHeight: 22 },
-  wordDioula: { fontSize: 18, fontWeight: '700', fontFamily: 'Georgia' },
-  phonetic: { fontSize: 12, fontWeight: '400', fontStyle: 'italic' },
-  label: { fontSize: 11, fontWeight: '400' },
-  caption: { fontSize: 10, fontWeight: '400' },
+export const FONTS = {
+  appTitle: { fontSize: 36, fontWeight: '700', fontFamily: 'Georgia' } as TextStyle,
+  screenTitle: { fontSize: 22, fontWeight: '700' } as TextStyle,
+  sectionTitle: { fontSize: 18, fontWeight: '600' } as TextStyle,
+  body: { fontSize: 14, fontWeight: '400', lineHeight: 22 } as TextStyle,
+  wordDioula: { fontSize: 18, fontWeight: '700', fontFamily: 'Georgia' } as TextStyle,
+  phonetic: { fontSize: 12, fontWeight: '400', fontStyle: 'italic' } as TextStyle,
+  label: { fontSize: 11, fontWeight: '400' } as TextStyle,
+  caption: { fontSize: 10, fontWeight: '400' } as TextStyle,
 };
 
 export const SPACING = {

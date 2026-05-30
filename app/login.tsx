@@ -2,26 +2,20 @@
 // ParlonsLocal — Écran de connexion (email + mot de passe)
 // J-Crafters Studio — 2026
 
-import React, { useMemo, useState } from 'react';
-import {
-  Alert,
-  Image,
-  Pressable,
-  SafeAreaView,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { signInWithEmailAndPassword } from 'firebase/auth';
+import { auth } from '../src/services/firebase';
+import { ActivityIndicator, Alert, Image, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View, ViewStyle, TextStyle, ImageStyle } from 'react-native';
 import { router } from 'expo-router';
-
-import { COLORS, FONTS, HEIGHTS, RADIUS, SPACING } from '../constants/theme';
+import { useState, useMemo } from 'react';
+import { COLORS, HEIGHTS, FONTS, RADIUS, SHADOWS, SPACING } from '../constants/theme';
+import { migrateData } from '../scripts/migrate-dictionary';
 
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isMigrating, setIsMigrating] = useState(false);
 
   const isEmailValid = useMemo(() => {
     return email.includes('@') && email.includes('.');
@@ -29,10 +23,37 @@ export default function LoginScreen() {
 
   const isFormInvalid = !email.trim() || !password.trim();
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     if (isFormInvalid) return;
-    // TODO: Firebase Auth — pour l'instant on redirige directement
-    router.replace('/(tabs)');
+
+    setIsLoading(true);
+    try {
+      await signInWithEmailAndPassword(auth, email.trim(), password);
+      // La redirection et le chargement du profil seront gérés par le UserContext
+      router.replace('/(tabs)');
+    } catch (error: any) {
+      console.error(error);
+      let message = "Identifiants incorrects.";
+      if (error.code === 'auth/user-not-found') message = "Aucun compte trouvé avec cet email.";
+      if (error.code === 'auth/wrong-password') message = "Mot de passe incorrect.";
+      if (error.code === 'auth/invalid-email') message = "Email invalide.";
+      
+      Alert.alert("Erreur de connexion", message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleMigrate = async () => {
+    setIsMigrating(true);
+    try {
+      await migrateData();
+      Alert.alert("Succès", "Toutes les leçons et mots ont été importés dans ton Firestore !");
+    } catch (e) {
+      Alert.alert("Erreur", "La migration a échoué. Vérifie tes clés Firebase.");
+    } finally {
+      setIsMigrating(false);
+    }
   };
 
   return (
@@ -102,9 +123,13 @@ export default function LoginScreen() {
         {/* ── Bouton Se connecter ── */}
         <Pressable
           onPress={handleLogin}
-          disabled={isFormInvalid}
-          style={[styles.primaryButton, isFormInvalid ? styles.primaryButtonDisabled : null]}>
-          <Text style={styles.primaryButtonText}>Se connecter</Text>
+          disabled={isFormInvalid || isLoading}
+          style={[styles.primaryButton, (isFormInvalid || isLoading) ? styles.primaryButtonDisabled : null]}>
+          {isLoading ? (
+            <ActivityIndicator color={COLORS.white} />
+          ) : (
+            <Text style={styles.primaryButtonText}>Se connecter</Text>
+          )}
         </Pressable>
 
         {/* ── Séparateur ── */}
@@ -123,6 +148,19 @@ export default function LoginScreen() {
         <Pressable onPress={() => router.replace('/register')}>
           <Text style={styles.registerLink}>Pas encore de compte ? Créer un compte</Text>
         </Pressable>
+
+        {/* ── Bouton Migration (Temporaire pour test) ── */}
+        <Pressable 
+          onPress={handleMigrate}
+          disabled={isMigrating}
+          style={styles.migrateButton}
+        >
+          {isMigrating ? (
+            <ActivityIndicator size="small" color={COLORS.primary} />
+          ) : (
+            <Text style={styles.migrateButtonText}>⚙️ Initialiser les données (Admin)</Text>
+          )}
+        </Pressable>
       </ScrollView>
     </SafeAreaView>
   );
@@ -132,8 +170,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.background,
-  },
-  // ── Header ──
+  } as ViewStyle,
   header: {
     backgroundColor: COLORS.primary,
     alignItems: 'center',
@@ -143,7 +180,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.md,
     borderBottomLeftRadius: RADIUS.lg,
     borderBottomRightRadius: RADIUS.lg,
-  },
+  } as ViewStyle,
   headerIconCircle: {
     width: 80,
     height: 80,
@@ -153,34 +190,32 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: SPACING.sm,
     overflow: 'hidden',
-  },
+  } as ViewStyle,
   logoImage: {
     width: '80%',
     height: '80%',
-  },
+  } as ImageStyle,
   headerTitle: {
     ...FONTS.screenTitle,
     color: COLORS.white,
-  },
+  } as TextStyle,
   headerSubtitle: {
     ...FONTS.body,
     color: COLORS.white,
     opacity: 0.85,
     marginTop: SPACING.xs,
-  },
-  // ── Contenu ──
+  } as TextStyle,
   content: {
     padding: SPACING.md,
     gap: SPACING.md,
-  },
-  // ── Inputs ──
+  } as ViewStyle,
   inputGroup: {
     gap: SPACING.sm,
-  },
+  } as ViewStyle,
   inputLabel: {
     ...FONTS.label,
     color: COLORS.text,
-  },
+  } as TextStyle,
   inputRow: {
     height: HEIGHTS.input,
     borderWidth: 1,
@@ -191,34 +226,32 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-  },
+  } as ViewStyle,
   inputField: {
     flex: 1,
     color: COLORS.text,
-  },
+  } as TextStyle,
   inputValid: {
     borderColor: COLORS.primary,
-  },
+  } as ViewStyle,
   validIcon: {
     color: COLORS.success,
     fontSize: 18,
     marginLeft: SPACING.sm,
-  },
+  } as TextStyle,
   eyeIcon: {
     fontSize: 18,
     marginLeft: SPACING.sm,
-  },
-  // ── Mot de passe oublié ──
+  } as TextStyle,
   forgotContainer: {
     alignSelf: 'flex-end',
     marginTop: -SPACING.xs,
-  },
+  } as ViewStyle,
   forgotText: {
     ...FONTS.label,
     color: COLORS.primary,
     fontWeight: '600',
-  },
-  // ── Boutons ──
+  } as TextStyle,
   primaryButton: {
     height: HEIGHTS.button,
     borderRadius: RADIUS.full,
@@ -226,29 +259,29 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: SPACING.sm,
-  },
+  } as ViewStyle,
   primaryButtonDisabled: {
     opacity: 0.5,
-  },
+  } as ViewStyle,
   primaryButtonText: {
     ...FONTS.body,
     color: COLORS.white,
     fontWeight: '700',
-  },
+  } as TextStyle,
   separatorContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.sm,
-  },
+  } as ViewStyle,
   separatorLine: {
     flex: 1,
     height: 1,
     backgroundColor: COLORS.border,
-  },
+  } as ViewStyle,
   separatorText: {
     ...FONTS.label,
     color: COLORS.textMuted,
-  },
+  } as TextStyle,
   googleButton: {
     height: HEIGHTS.button,
     borderRadius: RADIUS.full,
@@ -257,16 +290,30 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.white,
     alignItems: 'center',
     justifyContent: 'center',
-  },
+  } as ViewStyle,
   googleButtonText: {
     ...FONTS.body,
     color: COLORS.text,
     fontWeight: '600',
-  },
+  } as TextStyle,
   registerLink: {
     ...FONTS.body,
     color: COLORS.primary,
     textAlign: 'center',
     marginTop: SPACING.xs,
-  },
+  } as TextStyle,
+  migrateButton: {
+    marginTop: SPACING.xxl,
+    padding: SPACING.md,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderStyle: 'dashed',
+    alignItems: 'center',
+  } as ViewStyle,
+  migrateButtonText: {
+    ...FONTS.caption,
+    color: COLORS.textMuted,
+    fontWeight: '600',
+  } as TextStyle,
 });

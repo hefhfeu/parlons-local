@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Pressable, ViewStyle, TextStyle } from 'react-native';
 import { COLORS, FONTS, RADIUS, SHADOWS, SPACING, HEIGHTS } from '../../constants/theme';
 import { ALL_MOCK_DATA } from '../../src/mock/dictionary';
 import { useUser } from '../../contexts/UserContext';
@@ -168,20 +168,20 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.background,
-  },
+  } as ViewStyle,
   header: {
     alignItems: 'center',
     marginBottom: SPACING.lg,
-  },
+  } as ViewStyle,
   progressText: {
     ...FONTS.label,
     color: COLORS.primary,
     marginBottom: SPACING.xs,
-  },
+  } as TextStyle,
   instruction: {
     ...FONTS.body,
     color: COLORS.textMuted,
-  },
+  } as TextStyle,
   card: {
     backgroundColor: COLORS.white,
     padding: SPACING.xl,
@@ -189,14 +189,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: SPACING.xl,
     ...SHADOWS.card,
-  },
+  } as ViewStyle,
   frenchWord: {
     ...FONTS.sectionTitle,
     color: COLORS.text,
-  },
+  } as TextStyle,
   playArea: {
     flex: 1,
-  },
+  } as ViewStyle,
   dropZone: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -210,18 +210,18 @@ const styles = StyleSheet.create({
     padding: SPACING.sm,
     gap: SPACING.xs,
     marginBottom: SPACING.xl,
-  },
+  } as ViewStyle,
   dropZonePlaceholder: {
     ...FONTS.body,
     color: COLORS.textMuted,
     marginTop: SPACING.md,
-  },
+  } as TextStyle,
   availableZone: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'center',
     gap: SPACING.sm,
-  },
+  } as ViewStyle,
   letterBlock: {
     width: 48,
     height: 48,
@@ -231,22 +231,22 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     ...SHADOWS.card,
     elevation: 2,
-  },
+  } as ViewStyle,
   letterPlaced: {
     backgroundColor: COLORS.primary,
-  },
+  } as ViewStyle,
   letterText: {
     ...FONTS.sectionTitle,
     color: COLORS.text,
-  },
+  } as TextStyle,
   letterTextPlaced: {
     ...FONTS.sectionTitle,
     color: COLORS.white,
-  },
+  } as TextStyle,
   footer: {
     marginTop: 'auto',
     paddingTop: SPACING.xl,
-  },
+  } as ViewStyle,
   secondaryButton: {
     height: HEIGHTS.button,
     borderRadius: RADIUS.full,
@@ -255,12 +255,12 @@ const styles = StyleSheet.create({
     borderColor: COLORS.border,
     alignItems: 'center',
     justifyContent: 'center',
-  },
+  } as ViewStyle,
   secondaryButtonText: {
     ...FONTS.body,
     color: COLORS.text,
     fontWeight: '600',
-  },
+  } as TextStyle,
   hintButton: {
     marginTop: SPACING.sm,
     backgroundColor: COLORS.surfaceLight,
@@ -269,10 +269,10 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.full,
     borderWidth: 1,
     borderColor: COLORS.secondary,
-  },
+  } as ViewStyle,
   hintButtonText: {
     ...FONTS.caption,
     color: COLORS.primary,
     fontWeight: 'bold',
-  },
+  } as TextStyle,
 });

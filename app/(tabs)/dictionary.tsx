@@ -11,15 +11,40 @@ import {
 
 import { COLORS, FONTS, RADIUS, SHADOWS, SPACING } from '../../constants/theme';
 import { useUser } from '../../contexts/UserContext';
-import { ALL_MOCK_DATA, MOCK_CATEGORIES } from '../../src/mock/dictionary';
+import { MOCK_CATEGORIES, ALL_MOCK_DATA, WordItem } from '../../src/mock/dictionary';
 import { speak } from '../../utils/audio';
 
-type WordItem = (typeof ALL_MOCK_DATA)[number];
+import { collection, getDocs, query, orderBy } from 'firebase/firestore';
+import { db } from '../../src/services/firebase';
+import { ActivityIndicator } from 'react-native';
 
 export default function DictionaryScreen() {
   const { tokens, masteredWordIds, markWordMastered, unmarkWordMastered, isWordMastered } = useUser();
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('tous');
+  const [words, setWords] = useState<WordItem[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // ── Chargement des mots depuis Firestore ──
+  React.useEffect(() => {
+    const fetchWords = async () => {
+      try {
+        const q = query(collection(db, 'dictionary'), orderBy('french', 'asc'));
+        const querySnapshot = await getDocs(q);
+        const fetchedWords = querySnapshot.docs.map(doc => ({
+          ...doc.data(),
+          id: doc.id
+        })) as WordItem[];
+        setWords(fetchedWords);
+      } catch (error) {
+        console.error("Erreur lors du chargement du dictionnaire:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchWords();
+  }, []);
 
   const categories = useMemo(
     () => [{ key: 'tous', label: 'Tous', icon: '📚' }, ...MOCK_CATEGORIES],
@@ -27,19 +52,19 @@ export default function DictionaryScreen() {
   );
 
   const filteredData = useMemo(() => {
-    const query = search.trim().toLowerCase();
+    const queryStr = search.trim().toLowerCase();
 
-    return ALL_MOCK_DATA.filter((item) => {
+    return words.filter((item) => {
       const matchesSearch =
-        item.french.toLowerCase().includes(query) ||
-        item.dioula.toLowerCase().includes(query);
+        item.french.toLowerCase().includes(queryStr) ||
+        item.dioula.toLowerCase().includes(queryStr);
 
       const matchesCategory =
         selectedCategory === 'tous' || item.category === selectedCategory;
 
       return matchesSearch && matchesCategory;
     });
-  }, [search, selectedCategory]);
+  }, [search, selectedCategory, words]);
 
   const toggleMastered = (id: string) => {
     if (isWordMastered(id)) {
@@ -128,17 +153,24 @@ export default function DictionaryScreen() {
         {categories.map(renderCategoryChip)}
       </ScrollView>
 
-      <FlatList
-        data={filteredData}
-        keyExtractor={(item) => item.id}
-        renderItem={renderWordCard}
-        contentContainerStyle={styles.listContent}
-        ListEmptyComponent={
-          <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>Aucun mot trouvé</Text>
-          </View>
-        }
-      />
+      {loading ? (
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color={COLORS.primary} />
+          <Text style={styles.loadingText}>Chargement du dictionnaire...</Text>
+        </View>
+      ) : (
+        <FlatList
+          data={filteredData}
+          keyExtractor={(item) => item.id}
+          renderItem={renderWordCard}
+          contentContainerStyle={styles.listContent}
+          ListEmptyComponent={
+            <View style={styles.emptyContainer}>
+              <Text style={styles.emptyText}>Aucun mot trouvé</Text>
+            </View>
+          }
+        />
+      )}
     </View>
   );
 }
@@ -293,5 +325,15 @@ const styles = StyleSheet.create({
     ...FONTS.body,
     color: COLORS.textMuted,
     textAlign: 'center',
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: SPACING.md,
+  },
+  loadingText: {
+    ...FONTS.label,
+    color: COLORS.textMuted,
   },
 });

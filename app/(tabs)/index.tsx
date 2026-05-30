@@ -1,11 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 
 import { COLORS, FONTS, RADIUS, SHADOWS, SPACING } from '../../constants/theme';
 import { useUser } from '../../contexts/UserContext';
-import { ALL_MOCK_DATA } from '../../src/mock/dictionary';
 import { speak } from '../../utils/audio';
+import { collection, getDocs, limit, query } from 'firebase/firestore';
+import { db } from '../../src/services/firebase';
 
 function getDioulaGreeting() {
   const hour = new Date().getHours();
@@ -16,11 +18,22 @@ function getDioulaGreeting() {
 
 export default function HomeScreen() {
   const { profile, tokens, dailyWordsLearned, dailyWordsGoal } = useUser();
-  const [wordOfDay, setWordOfDay] = useState(ALL_MOCK_DATA[0]);
+  const [wordOfDay, setWordOfDay] = useState<any>(null);
 
   useEffect(() => {
-    const randomIndex = Math.floor(Math.random() * ALL_MOCK_DATA.length);
-    setWordOfDay(ALL_MOCK_DATA[randomIndex]);
+    const fetchWordOfDay = async () => {
+      try {
+        const q = query(collection(db, 'dictionary'), limit(20));
+        const snap = await getDocs(q);
+        if (!snap.empty) {
+          const randomIndex = Math.floor(Math.random() * snap.docs.length);
+          setWordOfDay({ id: snap.docs[randomIndex].id, ...snap.docs[randomIndex].data() });
+        }
+      } catch (e) {
+        console.error("Erreur mot du jour:", e);
+      }
+    };
+    fetchWordOfDay();
   }, []);
 
   const greeting = useMemo(() => getDioulaGreeting(), []);
@@ -79,6 +92,23 @@ export default function HomeScreen() {
         </View>
       </View>
 
+      {/* ── Section Classement ── */}
+      <Pressable 
+        style={styles.leaderboardPreview}
+        onPress={() => router.push('/leaderboard' as any)}
+      >
+        <View style={styles.leaderboardLeft}>
+          <View style={styles.trophyCircle}>
+            <Text style={styles.trophyEmoji}>🏆</Text>
+          </View>
+          <View>
+            <Text style={styles.leaderboardTitle}>Classement Mondial</Text>
+            <Text style={styles.leaderboardSubtitle}>Voir qui sont les meilleurs apprenants</Text>
+          </View>
+        </View>
+        <Ionicons name="chevron-forward" size={20} color={COLORS.primary} />
+      </Pressable>
+
       <View style={styles.modulesGrid}>
         {modules.map((module) => (
           <View key={module.key} style={styles.moduleCard}>
@@ -88,7 +118,7 @@ export default function HomeScreen() {
             <Text style={styles.moduleTitle}>{module.title}</Text>
             <Pressable
               onPress={() => {
-                if (module.route) router.push(module.route as '/dictionary' | '/games' | '/lessons' | '/videos');
+                if (module.route) router.push(module.route as any);
               }}
               style={[styles.moduleButton, { backgroundColor: module.color }]}>
               <Text style={styles.moduleButtonText}>{module.action}</Text>
@@ -227,6 +257,44 @@ const styles = StyleSheet.create({
   progressFill: {
     height: '100%',
     backgroundColor: COLORS.primary,
+  },
+  leaderboardPreview: {
+    marginHorizontal: SPACING.md,
+    marginBottom: SPACING.lg,
+    backgroundColor: COLORS.white,
+    borderRadius: RADIUS.lg,
+    padding: SPACING.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    ...SHADOWS.card,
+    borderWidth: 1,
+    borderColor: 'rgba(192, 98, 47, 0.15)',
+  },
+  leaderboardLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.md,
+  },
+  trophyCircle: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(192, 98, 47, 0.1)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  trophyEmoji: {
+    fontSize: 24,
+  },
+  leaderboardTitle: {
+    ...FONTS.label,
+    fontWeight: 'bold',
+    color: COLORS.text,
+  },
+  leaderboardSubtitle: {
+    ...FONTS.caption,
+    color: COLORS.textMuted,
   },
   modulesGrid: {
     marginHorizontal: SPACING.md,

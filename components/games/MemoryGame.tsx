@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, Pressable, Animated } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Animated, ViewStyle, TextStyle } from 'react-native';
 import { COLORS, FONTS, RADIUS, SHADOWS, SPACING, HEIGHTS } from '../../constants/theme';
 import { ALL_MOCK_DATA } from '../../src/mock/dictionary';
 
@@ -156,26 +156,26 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.background,
-  },
+  } as ViewStyle,
   header: {
     alignItems: 'center',
     marginBottom: SPACING.lg,
-  },
+  } as ViewStyle,
   progressText: {
     ...FONTS.label,
     color: COLORS.primary,
     marginBottom: SPACING.xs,
-  },
+  } as TextStyle,
   instruction: {
     ...FONTS.body,
     color: COLORS.textMuted,
-  },
+  } as TextStyle,
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'center',
     gap: SPACING.sm,
-  },
+  } as ViewStyle,
   card: {
     width: '30%',
     aspectRatio: 1,
@@ -188,33 +188,33 @@ const styles = StyleSheet.create({
     elevation: 2,
     borderWidth: 2,
     borderColor: 'transparent',
-  },
+  } as ViewStyle,
   cardFlipped: {
     backgroundColor: COLORS.white,
     borderColor: COLORS.primary,
-  },
+  } as ViewStyle,
   cardMatched: {
     backgroundColor: 'rgba(76, 175, 80, 0.1)',
     borderColor: COLORS.success,
     opacity: 0.8,
-  },
+  } as ViewStyle,
   cardText: {
     ...FONTS.label,
     color: COLORS.text,
     textAlign: 'center',
-  },
+  } as TextStyle,
   cardTextDioula: {
     color: COLORS.primary,
     fontWeight: 'bold',
-  },
+  } as TextStyle,
   cardBack: {
     fontSize: 24,
     opacity: 0.5,
-  },
+  } as TextStyle,
   footer: {
     marginTop: 'auto',
     paddingTop: SPACING.xl,
-  },
+  } as ViewStyle,
   secondaryButton: {
     height: HEIGHTS.button,
     borderRadius: RADIUS.full,
@@ -223,10 +223,10 @@ const styles = StyleSheet.create({
     borderColor: COLORS.border,
     alignItems: 'center',
     justifyContent: 'center',
-  },
+  } as ViewStyle,
   secondaryButtonText: {
     ...FONTS.body,
     color: COLORS.text,
     fontWeight: '600',
-  },
+  } as TextStyle,
 });

@@ -166,5 +166,59 @@ export const MOCK_LESSONS: Lesson[] = [
         correctAnswer: 'Joli ?',
       }
     ]
+  },
+  {
+    id: 'l4',
+    title: 'Au Restaurant',
+    description: 'Apprenez le vocabulaire de la nourriture et comment passer commande.',
+    icon: '🍽️',
+    category: 'Pratique',
+    durationMin: 6,
+    tokensReward: 30,
+    contents: [
+      {
+        id: 'c4_1',
+        type: 'vocabulary',
+        title: 'L\'Eau',
+        content: 'Indispensable pour étancher la soif.',
+        dioula: 'Dji',
+        french: 'Eau',
+        phonetic: 'dji',
+      },
+      {
+        id: 'c4_2',
+        type: 'vocabulary',
+        title: 'La Viande',
+        content: 'Très appréciée dans les plats locaux.',
+        dioula: 'Sogo',
+        french: 'Viande',
+        phonetic: 'so-go',
+      },
+      {
+        id: 'c4_3',
+        type: 'vocabulary',
+        title: 'Le Riz',
+        content: 'La base de l\'alimentation de la région.',
+        dioula: 'Malo',
+        french: 'Riz',
+        phonetic: 'ma-lo',
+      },
+      {
+        id: 'c4_4',
+        type: 'quiz',
+        title: 'Testez-vous !',
+        content: 'Comment dit-on "Viande" ?',
+        options: ['Malo', 'Sogo', 'Dji'],
+        correctAnswer: 'Sogo',
+      },
+      {
+        id: 'c4_5',
+        type: 'quiz',
+        title: 'Encore un petit effort',
+        content: 'Que veut dire "Dji" ?',
+        options: ['Lait', 'Poisson', 'Eau'],
+        correctAnswer: 'Eau',
+      }
+    ]
   }
 ];

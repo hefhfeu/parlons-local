@@ -11,7 +11,11 @@ import {
 } from 'react-native';
 import { router } from 'expo-router';
 
-import { COLORS, FONTS, HEIGHTS, RADIUS, SPACING } from '../constants/theme';
+import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { doc, setDoc } from 'firebase/firestore';
+import { auth, db } from '../src/services/firebase';
+import { ActivityIndicator, Alert, ViewStyle, TextStyle, ImageStyle } from 'react-native';
+import { COLORS, FONTS, SPACING, RADIUS, HEIGHTS } from '../constants/theme';
 import { useUser } from '../contexts/UserContext';
 
 const AVATAR_COLORS = [
@@ -29,22 +33,52 @@ export default function RegisterScreen() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [selectedAvatar, setSelectedAvatar] = useState(0);
+  const [isLoading, setIsLoading] = useState(false);
 
   const isEmailValid = useMemo(() => {
     return email.includes('@') && email.includes('.');
   }, [email]);
 
-  const isFormInvalid = !pseudo.trim() || !email.trim() || !password.trim();
+  const isFormInvalid = !pseudo.trim() || !email.trim() || password.length < 6;
 
-  const handleCreateAccount = () => {
+  const handleCreateAccount = async () => {
     if (isFormInvalid) return;
-    // Sauvegarder le profil dans le state global
-    updateProfile({
-      pseudo: pseudo.trim(),
-      email: email.trim(),
-      avatarColor: AVATAR_COLORS[selectedAvatar],
-    });
-    router.replace('/(tabs)');
+    
+    setIsLoading(true);
+    try {
+      // 1. Création de l'utilisateur dans Firebase Auth
+      const userCredential = await createUserWithEmailAndPassword(auth, email.trim(), password);
+      const user = userCredential.user;
+
+      // 2. Initialisation des données dans Firestore
+      const userProfile = {
+        pseudo: pseudo.trim(),
+        email: email.trim(),
+        avatarColor: AVATAR_COLORS[selectedAvatar],
+        level: 'Débutant' as 'Débutant',
+        tokens: 100, // Bonus de bienvenue
+        hearts: 5,
+        mistakesCount: 0,
+        createdAt: new Date().toISOString(),
+      };
+
+      await setDoc(doc(db, 'users', user.uid), userProfile);
+
+      // 3. Mise à jour du state local
+      updateProfile(userProfile);
+
+      router.replace('/(tabs)');
+    } catch (error: any) {
+      console.error(error);
+      let message = "Une erreur est survenue lors de l'inscription.";
+      if (error.code === 'auth/email-already-in-use') message = "Cet email est déjà utilisé.";
+      if (error.code === 'auth/invalid-email') message = "Email invalide.";
+      if (error.code === 'auth/weak-password') message = "Le mot de passe est trop court.";
+      
+      Alert.alert("Erreur", message);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -124,9 +158,13 @@ export default function RegisterScreen() {
 
         <Pressable
           onPress={handleCreateAccount}
-          disabled={isFormInvalid}
-          style={[styles.primaryButton, isFormInvalid ? styles.primaryButtonDisabled : null]}>
-          <Text style={styles.primaryButtonText}>Créer mon compte</Text>
+          disabled={isFormInvalid || isLoading}
+          style={[styles.primaryButton, (isFormInvalid || isLoading) ? styles.primaryButtonDisabled : null]}>
+          {isLoading ? (
+            <ActivityIndicator color={COLORS.white} />
+          ) : (
+            <Text style={styles.primaryButtonText}>Créer mon compte</Text>
+          )}
         </Pressable>
 
         <View style={styles.separatorContainer}>
@@ -155,7 +193,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.background,
-  },
+  } as ViewStyle,
   header: {
     backgroundColor: COLORS.primary,
     alignItems: 'center',
@@ -164,7 +202,7 @@ const styles = StyleSheet.create({
     paddingBottom: SPACING.lg,
     borderBottomLeftRadius: RADIUS.lg,
     borderBottomRightRadius: RADIUS.lg,
-  },
+  } as ViewStyle,
   headerIconCircle: {
     width: 80,
     height: 80,
@@ -174,26 +212,26 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: SPACING.sm,
     overflow: 'hidden',
-  },
+  } as ViewStyle,
   logoImage: {
     width: '80%',
     height: '80%',
-  },
+  } as ImageStyle,
   headerTitle: {
     ...FONTS.screenTitle,
     color: COLORS.white,
-  },
+  } as TextStyle,
   content: {
     padding: SPACING.md,
     gap: SPACING.md,
-  },
+  } as ViewStyle,
   inputGroup: {
     gap: SPACING.sm,
-  },
+  } as ViewStyle,
   inputLabel: {
     ...FONTS.label,
     color: COLORS.text,
-  },
+  } as TextStyle,
   input: {
     height: HEIGHTS.input,
     borderWidth: 1,
@@ -202,7 +240,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.white,
     paddingHorizontal: SPACING.md,
     color: COLORS.text,
-  },
+  } as TextStyle,
   inputRow: {
     height: HEIGHTS.input,
     borderWidth: 1,
@@ -213,37 +251,37 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-  },
+  } as ViewStyle,
   inputField: {
     flex: 1,
     color: COLORS.text,
-  },
+  } as TextStyle,
   inputValid: {
     borderColor: COLORS.primary,
-  },
+  } as ViewStyle,
   validIcon: {
     color: COLORS.success,
     fontSize: 18,
     marginLeft: SPACING.sm,
-  },
+  } as TextStyle,
   eyeIcon: {
     fontSize: 18,
     marginLeft: SPACING.sm,
-  },
+  } as TextStyle,
   avatarRow: {
     flexDirection: 'row',
     gap: SPACING.sm,
     paddingVertical: SPACING.xs,
-  },
+  } as ViewStyle,
   avatarCircle: {
     width: 52,
     height: 52,
     borderRadius: 26,
-  },
+  } as ViewStyle,
   avatarSelected: {
     borderWidth: 2.5,
     borderColor: COLORS.primary,
-  },
+  } as ViewStyle,
   primaryButton: {
     height: HEIGHTS.button,
     borderRadius: RADIUS.full,
@@ -251,29 +289,29 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: SPACING.sm,
-  },
+  } as ViewStyle,
   primaryButtonDisabled: {
     opacity: 0.5,
-  },
+  } as ViewStyle,
   primaryButtonText: {
     ...FONTS.body,
     color: COLORS.white,
     fontWeight: '700',
-  },
+  } as TextStyle,
   separatorContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.sm,
-  },
+  } as ViewStyle,
   separatorLine: {
     flex: 1,
     height: 1,
     backgroundColor: COLORS.border,
-  },
+  } as ViewStyle,
   separatorText: {
     ...FONTS.label,
     color: COLORS.textMuted,
-  },
+  } as TextStyle,
   googleButton: {
     height: HEIGHTS.button,
     borderRadius: RADIUS.full,
@@ -282,22 +320,22 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.white,
     alignItems: 'center',
     justifyContent: 'center',
-  },
+  } as ViewStyle,
   googleButtonText: {
     ...FONTS.body,
     color: COLORS.text,
     fontWeight: '600',
-  },
+  } as TextStyle,
   loginLink: {
     ...FONTS.body,
     color: COLORS.primary,
     textAlign: 'center',
     marginTop: SPACING.xs,
-  },
+  } as TextStyle,
   cguText: {
     ...FONTS.caption,
     color: COLORS.textLight,
     textAlign: 'center',
     marginTop: SPACING.sm,
-  },
+  } as TextStyle,
 });
