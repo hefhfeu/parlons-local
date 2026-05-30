@@ -1,5 +1,8 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, Alert } from 'react-native';
+import { signOut } from 'firebase/auth';
+import { auth } from '../../src/services/firebase';
+import { router } from 'expo-router';
 
 import {
   COLORS,
@@ -28,10 +31,18 @@ export default function ProfileScreen() {
   const wordsLearned = masteredWordIds.size;
   const quizCompleted = quizHistory.length;
 
-  // Calcul du niveau et de la progression
   const levelThreshold = profile.level === 'Débutant' ? 100 : profile.level === 'Intermédiaire' ? 300 : 500;
   const progressPercent = Math.min(Math.round((wordsLearned / levelThreshold) * 100), 100);
   const nextLevel = profile.level === 'Débutant' ? 'Intermédiaire' : profile.level === 'Intermédiaire' ? 'Avancé' : 'Maître';
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      router.replace('/login');
+    } catch (e) {
+      Alert.alert("Erreur", "Une erreur est survenue lors de la déconnexion.");
+    }
+  };
 
   const stats = [
     { key: 'words', label: 'Mots appris', value: String(wordsLearned), icon: '📖' },
@@ -104,11 +115,17 @@ export default function ProfileScreen() {
         </View>
       </View>
 
-      <Pressable style={styles.settingsButton}>
+      <Pressable 
+        style={styles.settingsButton}
+        onPress={() => router.push('/settings')}
+      >
         <Text style={styles.settingsText}>⚙️ Paramètres</Text>
       </Pressable>
 
-      <Pressable style={styles.logoutButton}>
+      <Pressable 
+        style={styles.logoutButton}
+        onPress={handleLogout}
+      >
         <Text style={styles.logoutText}>Se déconnecter</Text>
       </Pressable>
     </ScrollView>

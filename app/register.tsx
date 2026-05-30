@@ -173,7 +173,10 @@ export default function RegisterScreen() {
           <View style={styles.separatorLine} />
         </View>
 
-        <Pressable style={styles.googleButton}>
+        <Pressable 
+          style={styles.googleButton}
+          onPress={() => Alert.alert("Bientôt disponible", "La connexion avec Google sera ajoutée dans une future mise à jour.")}
+        >
           <Text style={styles.googleButtonText}>Continuer avec Google</Text>
         </Pressable>
 

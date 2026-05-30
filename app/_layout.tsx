@@ -57,6 +57,8 @@ function AppNavigation() {
       <Stack.Screen name="videos" />
       {/* Leçon Interactive */}
       <Stack.Screen name="lesson" />
+      {/* Paramètres */}
+      <Stack.Screen name="settings" />
       {/* Application principale avec tabs */}
       <Stack.Screen name="(tabs)" />
     </Stack>

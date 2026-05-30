@@ -140,7 +140,10 @@ export default function LoginScreen() {
         </View>
 
         {/* ── Bouton Google ── */}
-        <Pressable style={styles.googleButton}>
+        <Pressable 
+          style={styles.googleButton}
+          onPress={() => Alert.alert("Bientôt disponible", "La connexion avec Google sera ajoutée dans une future mise à jour.")}
+        >
           <Text style={styles.googleButtonText}>Continuer avec Google</Text>
         </Pressable>
 
