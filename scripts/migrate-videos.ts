@@ -37,7 +37,47 @@ const MOCK_VIDEOS = [
     description: 'Une leçon pratique pour retenir le vocabulaire de tous les jours.',
     category: 'Pratique',
     duration: '05:30',
-  }
+  },
+  {
+    id: 'v4',
+    videoId: 'XMSXKd7xGTQ',
+    title: 'Les Salutations en Dioula',
+    description: 'Apprenez à saluer et à vous présenter en Dioula comme un natif : bonjour, bonsoir, comment vas-tu ?',
+    category: 'Salutations',
+    duration: '06:45',
+  },
+  {
+    id: 'v5',
+    videoId: 'MZ9guW5lKWg',
+    title: 'Apprendre à Compter (Partie 1) — Zanga School',
+    description: 'De zéro à un milliard ! Apprenez les nombres en Dioula, Bambara et Malinké avec des exemples progressifs.',
+    category: 'Chiffres',
+    duration: '18:40',
+  },
+  {
+    id: 'v6',
+    videoId: 'JbXLTKNxnk8',
+    title: 'Compter l\'Argent — Franc CFA en Bambara',
+    description: 'Apprenez à compter l\'argent et à parler de prix en Bambara/Dioula : indispensable pour le marché !',
+    category: 'Chiffres',
+    duration: '14:05',
+  },
+  {
+    id: 'v7',
+    videoId: 'JLwOt6RlAB8',
+    title: 'Comment se Présenter en Bambara (Partie 1)',
+    description: 'Apprenez à vous présenter : votre nom, votre âge, votre origine et votre profession en Bambara/Dioula.',
+    category: 'Pratique',
+    duration: '12:30',
+  },
+  {
+    id: 'v8',
+    videoId: 'cLOD00OU07c',
+    title: 'Comment se Présenter en Bambara (Partie 2)',
+    description: 'La suite de la leçon sur les présentations : conversations et dialogues complets en situation réelle.',
+    category: 'Pratique',
+    duration: '11:45',
+  },
 ];
 
 export const migrateVideos = async () => {
