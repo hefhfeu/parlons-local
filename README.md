@@ -1,50 +1,82 @@
-# Welcome to your Expo app 👋
+# 🌍 ParlonsLocal - Application d'apprentissage du Dioula
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+**ParlonsLocal** est une application mobile moderne et gamifiée pour apprendre le Dioula (dialecte Bambara), explorer la culture malinké et rejoindre une communauté d'apprenants passionnés.
 
-## Get started
+> *"Apprends, Partage, Vis la culture Malinké"*
 
-1. Install dependencies
+---
 
-   ```bash
-   npm install
-   ```
+## 📚 DOCUMENTATION COMPLÈTE DISPONIBLE
 
-2. Start the app
+**IMPORTANT** : Cette documentation contient **70 000+ mots** décrivant complètement l'application. Consultez les documents suivants selon vos besoins :
 
-   ```bash
-   npx expo start
-   ```
+### 📖 [INDEX.md](INDEX.md) - Point de départ (5 min)
+Guide de navigation qui vous aide à trouver les bonnes ressources selon vos questions.
 
-In the output, you'll find options to open the app in a
+### 📄 [DOCUMENTATION_COMPLETE.md](DOCUMENTATION_COMPLETE.md) - Référence exhaustive (45-60 min)
+Documentation détaillée couvrant tous les aspects de l'application.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+### ⚡ [QUICK_REFERENCE.md](QUICK_REFERENCE.md) - Guide rapide (10-15 min)
+Référence condensée avec tableaux et résumés pour une consultation rapide.
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+### 🏗️ [ARCHITECTURE_TECHNIQUE.md](ARCHITECTURE_TECHNIQUE.md) - Détails techniques (30-40 min)
+Documentation technique avancée avec diagrammes et code samples.
 
-## Get a fresh project
+### 🎓 [LEARNING_PATH.md](LEARNING_PATH.md) - Parcours d'apprentissage (variable)
+Parcours structuré en 5 niveaux pour maîtriser l'application progressivement.
 
-When you're ready, run:
+---
+
+## 🚀 Démarrage rapide
+
+### Installation
 
 ```bash
-npm run reset-project
+npm install
+npm start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+### Options de lancement
 
-## Learn more
+```bash
+npm run android        # Lancer sur émulateur Android
+npm run ios            # Lancer sur simulateur iOS
+npm run web            # Lancer sur web
+npm run lint           # Vérifier les erreurs TypeScript
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+---
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## 📱 Fonctionnalités principales
 
-## Join the community
+- ✅ **Apprentissage gamifié** : Leçons interactives
+- ✅ **Dictionnaire** : 150+ mots Dioula avec prononciation
+- ✅ **Mini-jeux** : Quiz, Memory, Puzzle
+- ✅ **Système d'économie** : Jetons (🪙), vies (❤️), streak (🔥)
+- ✅ **Contenu premium** : Contes & recettes
+- ✅ **Profil utilisateur** : Stats, badges, niveaux
+- ✅ **Firebase** : Auth, Firestore sync temps-réel
+- ✅ **Notifications** : Rappels quotidiens
+- ✅ **Audio** : Text-to-speech pour prononciations
 
-Join our community of developers creating universal apps.
+---
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## 🏗️ Tech Stack
+
+- **Frontend** : React Native + Expo
+- **Backend** : Firebase (Auth, Firestore, Analytics)
+- **Langue** : TypeScript
+- **Navigation** : Expo Router
+
+---
+
+## 📖 Commencer à apprendre
+
+- **Nouveau ?** → [INDEX.md](INDEX.md)
+- **Pressé ?** → [QUICK_REFERENCE.md](QUICK_REFERENCE.md)
+- **Complet ?** → [DOCUMENTATION_COMPLETE.md](DOCUMENTATION_COMPLETE.md)
+- **Développeur ?** → [LEARNING_PATH.md](LEARNING_PATH.md)
+
+---
+
+**Créé par : J-Crafters Studio — 2026**
